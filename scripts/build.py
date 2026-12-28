@@ -713,6 +713,7 @@ UI2 = {
         "maskedNote": "전화번호는 가운데가 가려진 채 공개됩니다.",
         "submitted": "기록됨 — 전체 {n}명 중 {r}위 · {b}%의 응답자를 앞섰습니다",
         "submitFail": "서버에 기록하지 못했습니다 — 인터넷 연결 또는 서비스 상태를 확인해 주세요.",
+        "submittedFirst": "기록됨 — 첫 응답자입니다",
         "adminLink": "관리자",
         "noteCount": "응답자 {n}명"
     },
@@ -729,6 +730,7 @@ UI2 = {
         "maskedNote": "Phone numbers are shown masked.",
         "submitted": "Recorded — rank {r} of {n} · you beat {b}% of respondents",
         "submitFail": "Could not record on the server — check the connection or service status.",
+        "submittedFirst": "Recorded — you are the first respondent",
         "adminLink": "Admin",
         "noteCount": "{n} respondents"
     },
@@ -745,6 +747,7 @@ UI2 = {
         "maskedNote": "电话号码公开时中间部分打码。",
         "submitted": "已记录 — 共 {n} 人，排名第 {r}，超过 {b}% 的答题者",
         "submitFail": "未能记录到服务器 — 请检查网络或服务状态。",
+        "submittedFirst": "已记录 — 你是第一位答题者",
         "adminLink": "管理",
         "noteCount": "{n} 位答题者"
     },
@@ -761,6 +764,7 @@ UI2 = {
         "maskedNote": "電話番号は中央を伏せて公開します。",
         "submitted": "記録しました — {n}名中{r}位・回答者の{b}%を上回っています",
         "submitFail": "サーバーに記録できませんでした — 接続またはサービス状態を確認してください。",
+        "submittedFirst": "記録しました — 最初の回答者です",
         "adminLink": "管理",
         "noteCount": "回答者 {n}名"
     },
@@ -962,7 +966,7 @@ JS = r"""
         var v=document.getElementById('verdict');
         var p=v.querySelector('.verdict-sub')||document.createElement('p'); p.className='verdict-sub';
         if(!p.parentNode) v.appendChild(p);
-        p.textContent=D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat);
+        p.textContent = res.count>1 ? D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat) : D.ui.submittedFirst;
         reloadBoard();
       })
       .catch(function(){ submitting=false; submittedFor='';
@@ -1256,7 +1260,7 @@ def build():
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","gateErr","noteCount","who","change")},
+                                      "maskedNote","submitted","submitFail","submittedFirst","gateErr","noteCount","who","change")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
