@@ -1,0 +1,830 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Build the 4-language Family Action Orders Q&A site.
+Outputs: index.html (ko), en/index.html, zh/index.html, ja/index.html
+"""
+import json, pathlib, html
+
+OUT = pathlib.Path(__file__).resolve().parent.parent
+LANGS = ["ko", "en", "zh", "ja"]
+LANG_LABEL = {"ko": "KO", "en": "EN", "zh": "中文", "ja": "日本語"}
+
+SECTIONS = [
+    {"ko": "원칙 — 집을 지킨다", "en": "Rule 1 — Hold your home", "zh": "原则 — 守住家", "ja": "原則 — 家を守る"},
+    {"ko": "정전 — 첫 5분과 시간별 대응", "en": "Power outage — the first five minutes", "zh": "停电 — 最初 5 分钟", "ja": "停電 — 最初の5分"},
+    {"ko": "정보 — 라디오로 받는다", "en": "Information — listen to the radio", "zh": "信息 — 用收音机获取", "ja": "情報 — ラジオで聞く"},
+    {"ko": "물·식량 — 7일치 계산", "en": "Water and food — seven-day math", "zh": "水与食物 — 七天备量", "ja": "水・食料 — 7日分の計算"},
+    {"ko": "브레이크 스톤 — 단계 전환", "en": "Braking stone — stage transitions", "zh": "制动石 — 阶段切换", "ja": "ブレーキストーン — 段階移行"},
+    {"ko": "가족 — 역할과 타임라인", "en": "Family — roles and timeline", "zh": "家人 — 分工与时间线", "ja": "家族 — 役割とタイムライン"},
+]
+
+# Each question: q, opts (4 choices, first is always the correct one in data and shuffled at render? No —
+# keep fixed order per language so the correct index is stable; `a` gives the correct index.)
+Q = []
+def add(sec, q, opts, a, why):
+    Q.append({"id": f"q{len(Q)+1}", "sec": sec, "q": q, "opts": opts, "a": a, "why": why})
+
+# ---------------- Section 0: 보호 원칙 ----------------
+add(0,
+    {"ko": "정전·단수·연료 부족이 시작됐을 때 가족의 기본 상태는?",
+     "en": "When an outage, water cut or fuel shortage begins, what is the family's default state?",
+     "zh": "停电、断水或燃料短缺开始时，家人的默认状态是？",
+     "ja": "停電・断水・燃料不足が始まったとき、家族の基本状態は？"},
+    [{"ko": "상황을 보려고 마트에 간다", "en": "Go to the store to see what is happening", "zh": "去超市看看情况", "ja": "店に行って様子を見る"},
+     {"ko": "자기 집에 머문다", "en": "Stay in your own home", "zh": "留在自己家里", "ja": "自分の家にとどまる"},
+     {"ko": "친척 집으로 이동한다", "en": "Move to a relative's house", "zh": "搬去亲戚家", "ja": "親戚の家へ移る"},
+     {"ko": "차를 세우고 뉴스를 큰 소리로 본다", "en": "Watch the news loudly in the car", "zh": "在车里大声看新闻", "ja": "車の中でニュースを大音量で見る"}],
+    1,
+    {"ko": "정전·단수는 집에서 버티는 싸움이다. 이동은 예외로만 허용한다. (03절)",
+     "en": "An outage is fought at home; movement is the exception only. (Section 03)",
+     "zh": "停电、断水是守在家里的战斗；外出只是例外。（第 03 节）",
+     "ja": "停電・断水は家で耐える戦い。移動は例外だけ。（03節）"})
+
+add(0,
+    {"ko": "집을 나서야 하는 ‘예외’에 해당하지 않는 것은?",
+     "en": "Which of these is NOT one of the exceptions for leaving home?",
+     "zh": "以下哪项不属于可以离开家的例外？",
+     "ja": "家を出る例外に当てはまらないのは？"},
+    [{"ko": "집 안에서 연기·화재", "en": "Fire or smoke inside", "zh": "室内起火或冒烟", "ja": "室内の火事・煙"},
+     {"ko": "가스 누출 냄새", "en": "A gas leak smell", "zh": "闻到燃气泄漏", "ja": "ガス漏れの臭い"},
+     {"ko": "뉴스에서 “블랙아웃 위험 상승” 보도", "en": "A news report of rising blackout risk", "zh": "新闻说停电风险上升", "ja": "ニュースの「ブラックアウト危険上昇」報道"},
+     {"ko": "소방·경찰·지자체의 대피 명령", "en": "An evacuation order from authorities", "zh": "消防、警方或政府的撤离命令", "ja": "消防・警察・自治体の避難命令"}],
+    2,
+    {"ko": "예외는 화재·가스 누출·침수·대피 명령·응급 의료 5가지. 뉴스 경보는 대비 단계(황색)로 집을 지킨다. (03절)",
+     "en": "The five exceptions are fire, gas leak, flooding, an evacuation order and a medical emergency. A news alert means stage Yellow — stay and prepare. (Section 03)",
+     "zh": "例外只有五条：火灾、燃气泄漏、洪水、撤离命令、急救。新闻警报只代表黄色准备阶段。（第 03 节）",
+     "ja": "例外は火災・ガス漏れ・浸水・避難命令・救急の5つ。ニュース警報は黄色の準備段階。（03節）"})
+
+add(0,
+    {"ko": "밖에 있는데 뉴스 2건과 현실 신호(신호등 고장 등)를 봤다. 가장 먼저 할 일은?",
+     "en": "You are outside and see two news alerts plus a real-world sign such as dead traffic lights. First move?",
+     "zh": "你在外面，看到两条新闻加上一个现实征兆（红绿灯熄灭）。第一步？",
+     "ja": "外にいて、ニュース2件と現実の兆候（信号機の消灯）を見た。まず？"},
+    [{"ko": "회사로 가서 업무를 본다", "en": "Go back to the office", "zh": "回公司继续上班", "ja": "会社に戻る"},
+     {"ko": "즉시 집으로 가고, 가는 길에 현금·물을 한 번에 확보한다", "en": "Head home at once; grab cash and water in one stop on the way", "zh": "立刻回家，顺路用现金一次买齐水和必需品", "ja": "すぐ家へ帰り、途中で現金と水を一度に確保"},
+     {"ko": "친구에게 전화해 한 시간 수다를 떤다", "en": "Call a friend for an hour", "zh": "给朋友打一小时电话", "ja": "友達と1時間電話"},
+     {"ko": "SNS에 상황을 올리고 반응을 본다", "en": "Post it online and watch reactions", "zh": "发到社交平台看反应", "ja": "SNSに投稿して反応を見る"}],
+    1,
+    {"ko": "징후를 보면 즉시 귀가. 마지막 구매는 현금을 먼저 쓴다 — 카드가 먼저 죽는다. (03절)",
+     "en": "Signs mean go home now. Spend cash first for the last purchase — cards fail first. (Section 03)",
+     "zh": "看到征兆立刻回家；最后采购先用现金，银行卡会先失效。（第 03 节）",
+     "ja": "兆候を見たら即帰宅。最後の買い物は現金から——カードが先に使えなくなる。（03節）"})
+
+add(0,
+    {"ko": "정전 중 승강기는?",
+     "en": "What about the elevator during an outage?",
+     "zh": "停电时电梯怎么办？",
+     "ja": "停電中のエレベーターは？"},
+    [{"ko": "119를 누르면 안전하니 탄다", "en": "Take it — 119 is on call", "zh": "可以坐，119 会来", "ja": "119を押せば安全なので乗る"},
+     {"ko": "타지 않고 계단을 이용한다", "en": "Do not take it; use the stairs", "zh": "不要坐，走楼梯", "ja": "乗らずに階段を使う"},
+     {"ko": "아파트 직원이 오면 타도 된다", "en": "Fine if building staff are there", "zh": "有物业人员就可以坐", "ja": "職員がいれば乗る"},
+     {"ko": "내려갈 때만 탄다", "en": "Only when going down", "zh": "只在回家时坐", "ja": "降りるときだけ乗る"}],
+    1,
+    {"ko": "정전 중 갇힘을 막는다. (04절)",
+     "en": "Prevent being trapped when the grid is down. (Section 04)",
+     "zh": "防止停电时被困在电梯里。（第 04 节）",
+     "ja": "停電中の閉じ込めを防ぐ。（04節）"})
+
+# ---------------- Section 1: 정전 ----------------
+add(1,
+    {"ko": "정전 직후 조명으로 가장 안전한 것은?",
+     "en": "What is the safest light right after the power drops?",
+     "zh": "停电后最安全的照明是？",
+     "ja": "停電直後の照明で最も安全なのは？"},
+    [{"ko": "촛불", "en": "A candle", "zh": "蜡烛", "ja": "ろうそく"},
+     {"ko": "LED 랜턴·손전등", "en": "An LED lantern or flashlight", "zh": "LED 提灯或手电", "ja": "LEDランタン・懐中電灯"},
+     {"ko": "휴대폰 손전등만", "en": "The phone flashlight only", "zh": "只用手机手电", "ja": "スマホのライトだけ"},
+     {"ko": "가스레인지 불", "en": "A gas stove flame", "zh": "燃气灶火苗", "ja": "ガスコンロの火"}],
+    1,
+    {"ko": "촛불은 정전 시 화재 1순위. 휴대폰은 절전 대상이라 배터리를 아낀다. (04·10절)",
+     "en": "Candles are the top fire cause in outages; the phone battery is your lifeline and must be saved. (Sections 04, 10)",
+     "zh": "蜡烛是停电时火灾的第一位原因；手机电量是生命线，要省着用。（第 04、10 节）",
+     "ja": "ろうそくは停電時の火災第一位。スマホの電池は命綱なので節約する。（04・10節）"})
+
+add(1,
+    {"ko": "냉장고 문을 닫아 둘 때 음식이 안전한 시간은?",
+     "en": "How long does food stay safe in a closed refrigerator?",
+     "zh": "冰箱关着门，食物能安全多久？",
+     "ja": "冷蔵庫の扉を閉めたまま食品が安全な時間は？"},
+    [{"ko": "1시간", "en": "1 hour", "zh": "1 小时", "ja": "1時間"},
+     {"ko": "4시간", "en": "4 hours", "zh": "4 小时", "ja": "4時間"},
+     {"ko": "12시간", "en": "12 hours", "zh": "12 小时", "ja": "12時間"},
+     {"ko": "24시간", "en": "24 hours", "zh": "24 小时", "ja": "24時間"}],
+    1,
+    {"ko": "FDA·CDC 기준 4시간. 냉동실은 가득 채우면 48시간, 반만 차면 24시간. (04절)",
+     "en": "FDA/CDC says 4 hours. A full freezer holds 48 hours, a half-full one 24. (Section 04)",
+     "zh": "FDA/CDC 标准：4 小时。冷冻室装满 48 小时，半满 24 小时。（第 04 节）",
+     "ja": "FDA・CDC基準で4時間。冷凍室は満杯48時間、半分24時間。（04節）"})
+
+add(1,
+    {"ko": "정전 중 발전기를 쓰는 옳은 방법은?",
+     "en": "What is the right way to run a generator during an outage?",
+     "zh": "停电时发电机的正确用法是？",
+     "ja": "停電中、発電機の正しい使い方は？"},
+    [{"ko": "베란다에 두고 문을 살짝 닫는다", "en": "On the balcony, door left ajar", "zh": "放阳台，门留条缝", "ja": "ベランダに置いて扉を少し開ける"},
+     {"ko": "창문 밖 3m 이상 떨어진 야외에서만 쓴다", "en": "Outdoors only, at least 3 m from windows", "zh": "只在室外、离窗户 3 米以上", "ja": "屋外のみ、窓から3m以上離す"},
+     {"ko": "주방에 두고 후드를 켠다", "en": "In the kitchen with the hood on", "zh": "放厨房并开抽油烟机", "ja": "台所で換気扇を回す"},
+     {"ko": "욕실에 두고 환풍기를 켠다", "en": "In the bathroom with the fan on", "zh": "放浴室并开排风扇", "ja": "浴室で換気扇を回す"}],
+    1,
+    {"ko": "일산화탄소는 냄새가 없고 수면 중 사망에 이른다. 아파트 실내·베란다 사용 금지. (04·10절)",
+     "en": "Carbon monoxide is odourless and kills in sleep. Never indoors or on an apartment balcony. (Sections 04, 10)",
+     "zh": "一氧化碳没有气味，睡梦中可致死。室内或阳台严禁使用。（第 04、10 节）",
+     "ja": "一酸化炭素は無臭で、眠っている間に命を奪う。室内・ベランダは禁止。（04・10節）"})
+
+add(1,
+    {"ko": "전기가 돌아오면 어떻게 하나?",
+     "en": "What do you do when the power returns?",
+     "zh": "恢复来电时该怎么做？",
+     "ja": "電気が戻ったときは？"},
+    [{"ko": "아무것도 하지 않고 그대로 둔다", "en": "Leave everything as it is", "zh": "什么都不管", "ja": "そのまま"},
+     {"ko": "TV·컴퓨터·정수기 플러그를 뺐다가 1~2분 뒤 다시 꽂는다", "en": "Plug TV, PC and water purifier out, then back in 1–2 minutes later", "zh": "先拔掉电视、电脑、净水器，过 1~2 分钟再插回", "ja": "テレビ・PC・浄水器のプラグを抜き、1〜2分後に差す"},
+     {"ko": "모든 기기를 동시에 켠다", "en": "Switch everything on at once", "zh": "同时把全部电器打开", "ja": "全機器を同時に点ける"},
+     {"ko": "냉장고를 열어 상태를 확인한다", "en": "Open the fridge to check it", "zh": "先开冰箱检查", "ja": "冷蔵庫を開けて確認する"}],
+    1,
+    {"ko": "복귀 시 전압이 튀어 전자기기를 망가뜨릴 수 있다. 플러그를 빼 두는 것이 예방책. (04절)",
+     "en": "Return voltage surges can kill electronics. Unplugging is the prevention. (Section 04)",
+     "zh": "回电瞬间的电压冲击会损坏电器，提前拔插头就是预防。（第 04 节）",
+     "ja": "復旧時の電圧サージで機器が壊れる。プラグを抜いておくのが予防。（04節）"})
+
+# ---------------- Section 2: 정보 ----------------
+add(2,
+    {"ko": "정전이 길어질 때 가장 먼저 켜는 것은?",
+     "en": "With a long outage, what do you switch on first?",
+     "zh": "长时间停电时，最先打开什么？",
+     "ja": "停電が長引くとき、最初に点けるものは？"},
+    [{"ko": "유튜브", "en": "YouTube", "zh": "YouTube", "ja": "YouTube"},
+     {"ko": "KBS 1라디오", "en": "KBS Radio 1", "zh": "KBS 第一广播", "ja": "KBS第1ラジオ"},
+     {"ko": "카카오톡 그룹방", "en": "The group chat", "zh": "群聊", "ja": "グループチャット"},
+     {"ko": "신문 앱", "en": "A news app", "zh": "新闻 App", "ja": "ニュースアプリ"}],
+    1,
+    {"ko": "인터넷·앱이 먼저 죽고 라디오가 살아남는다. 한국의 법정 재난방송 주관은 KBS. (05절)",
+     "en": "Internet and apps die first; the radio survives. KBS is Korea's statutory disaster broadcaster. (Section 05)",
+     "zh": "网络和应用最先断，收音机还在；KBS 是韩国法定灾害广播机构。（第 05 节）",
+     "ja": "ネットとアプリが先に止まり、ラジオが生き残る。KBSは韓国の法定災害放送。（05節）"})
+
+add(2,
+    {"ko": "서울·수도권 KBS 1라디오 주파수는?",
+     "en": "What are the Seoul metro KBS Radio 1 frequencies?",
+     "zh": "首尔首都圈 KBS 第一广播的频率是？",
+     "ja": "ソウル首都圏のKBS第1ラジオ周波数は？"},
+    [{"ko": "FM 97.3 / AM 711", "en": "FM 97.3 / AM 711", "zh": "FM 97.3 / AM 711", "ja": "FM 97.3 / AM 711"},
+     {"ko": "FM 91.9 / AM 900", "en": "FM 91.9 / AM 900", "zh": "FM 91.9 / AM 900", "ja": "FM 91.9 / AM 900"},
+     {"ko": "FM 103.7 / AM 711", "en": "FM 103.7 / AM 711", "zh": "FM 103.7 / AM 711", "ja": "FM 103.7 / AM 711"},
+     {"ko": "FM 95.9 / AM 657", "en": "FM 95.9 / AM 657", "zh": "FM 95.9 / AM 657", "ja": "FM 95.9 / AM 657"}],
+    0,
+    {"ko": "서울 97.3 / 711. 103.7은 부산, 95.9는 MBC 표준FM. (05절)",
+     "en": "Seoul is 97.3 / 711. 103.7 is Busan, 95.9 is MBC FM. (Section 05)",
+     "zh": "首尔 97.3 / 711；103.7 是釜山，95.9 是 MBC 标准 FM。（第 05 节）",
+     "ja": "ソウル 97.3 / 711。103.7は釜山、95.9はMBC標準FM。（05節）"})
+
+add(2,
+    {"ko": "비상용 라디오 고르는 기준으로 맞지 않는 것은?",
+     "en": "Which is NOT a criterion for an emergency radio?",
+     "zh": "以下哪项不是选应急收音机的标准？",
+     "ja": "非常用ラジオの基準で当てはまらないのは？"},
+    [{"ko": "AM·FM 둘 다 수신된다", "en": "Receives both AM and FM", "zh": "同时接收 AM 和 FM", "ja": "AM・FM両方受信できる"},
+     {"ko": "수동 발전·태양광 충전이 된다", "en": "Hand crank and solar charging", "zh": "手摇发电和太阳能充电", "ja": "手回し発電・太陽光充電ができる"},
+     {"ko": "AA 건전지로도 작동한다", "en": "Runs on AA batteries", "zh": "可用 AA 电池工作", "ja": "AA電池でも動く"},
+     {"ko": "블루투스 스피커 기능이 풍부해야 한다", "en": "Needs rich Bluetooth speaker features", "zh": "蓝牙音箱功能要丰富", "ja": "Bluetoothスピーカー機能が豊富であること"}],
+    3,
+    {"ko": "핵심은 AM+FM, 수동 충전, 건전지 호환. 부가 기능은 기준이 아니다. (05절)",
+     "en": "The list is AM+FM, crank/solar charging and battery backup. Extras are not criteria. (Section 05)",
+     "zh": "核心是 AM+FM、手摇/太阳能充电、AA 备用电池；附加功能不是标准。（第 05 节）",
+     "ja": "核心はAM+FM、手回し/太陽光、乾電池対応。付加機能は基準ではない。（05節）"})
+
+add(2,
+    {"ko": "정전 중 정보를 받는 바른 태도는?",
+     "en": "What is the right information habit during an outage?",
+     "zh": "停电时获取信息的正确习惯是？",
+     "ja": "停電中の情報の正しい習慣は？"},
+    [{"ko": "카톡으로 돌아온 내용을 모두 믿는다", "en": "Trust every forwarded chat message", "zh": "所有转发的消息都信", "ja": "転送された連絡を全部信じる"},
+     {"ko": "하루 종일 라디오를 최대 음량으로 튼다", "en": "Keep the radio at full volume all day", "zh": "整天最大音量开收音机", "ja": "一日中最大音量でラジオを流す"},
+     {"ko": "30분 단위 정시 뉴스만 짧게 듣고, 정부·지자체·KBS 등 2~3개 출처를 확인한다", "en": "Listen briefly to hourly news every 30 minutes and check two or three sources such as the government and KBS", "zh": "每 30 分钟短听一次整点新闻，并核对政府、KBS 等 2~3 个来源", "ja": "30分ごとに定時ニュースを短く聞き、政府・KBSなど2〜3の出所を確認する"},
+     {"ko": "유튜브 캡처 영상이 가장 빠르다", "en": "Video screenshots are fastest", "zh": "视频截图最快", "ja": "動画のスクショが一番速い"}],
+    2,
+    {"ko": "배터리와 정신력을 아끼고, 출처가 둘 이상 확인된 내용만 행동 근거로 삼는다. (05절)",
+     "en": "Save battery and nerves; act only on what two or more sources confirm. (Section 05)",
+     "zh": "省电省精神；只有两个以上来源确认的内容才可作为行动依据。（第 05 节）",
+     "ja": "電池と気力を節約し、二つ以上の出所で確認できた内容だけを行動の根拠にする。（05節）"})
+
+# ---------------- Section 3: 물·식량 ----------------
+add(3,
+    {"ko": "1인 1일 물 기준량은?",
+     "en": "What is the water standard per person per day?",
+     "zh": "每人每天的水标准量是？",
+     "ja": "1人1日の水の基準量は？"},
+    [{"ko": "1L", "en": "1 L", "zh": "1 升", "ja": "1L"},
+     {"ko": "2L", "en": "2 L", "zh": "2 升", "ja": "2L"},
+     {"ko": "3.8L", "en": "3.8 L", "zh": "3.8 升", "ja": "3.8L"},
+     {"ko": "10L", "en": "10 L", "zh": "10 升", "ja": "10L"}],
+    2,
+    {"ko": "FEMA·Ready.gov 기준 1갤런 = 3.8L. 음용·조리·간단한 위생을 합친 양. (06절)",
+     "en": "FEMA/Ready.gov: one gallon = 3.8 L for drinking, cooking and basic hygiene together. (Section 06)",
+     "zh": "FEMA/Ready.gov：1 加仑 = 3.8 升，含饮用、烹调与简单卫生。（第 06 节）",
+     "ja": "FEMA・Ready.gov：1ガロン＝3.8L。飲用・調理・簡単な衛生の合計。（06節）"})
+
+add(3,
+    {"ko": "4인 가족이 7일 버티려면 물은?",
+     "en": "How much water does a family of four need for seven days?",
+     "zh": "四口之家七天需要多少水？",
+     "ja": "4人家族が7日間もつ水は？"},
+    [{"ko": "약 40L", "en": "About 40 L", "zh": "约 40 升", "ja": "約40L"},
+     {"ko": "약 70L", "en": "About 70 L", "zh": "约 70 升", "ja": "約70L"},
+     {"ko": "약 106L (2L 생수 53병)", "en": "About 106 L (53 two-litre bottles)", "zh": "约 106 升（2 升瓶 53 瓶）", "ja": "約106L（2Lボトル53本）"},
+     {"ko": "약 200L", "en": "About 200 L", "zh": "约 200 升", "ja": "約200L"}],
+    2,
+    {"ko": "4명 × 3.8L × 7일 = 106.4L. 06절 계산기로 인원을 바꿔 확인할 수 있다. (06절)",
+     "en": "4 × 3.8 L × 7 days = 106.4 L. The calculator in section 06 recomputes it for your household. (Section 06)",
+     "zh": "4 × 3.8 升 × 7 天 = 106.4 升。可在第 06 节的计算器按人数重算。（第 06 节）",
+     "ja": "4名×3.8L×7日＝106.4L。06節の計算機で人数を変えて確認できる。（06節）"})
+
+add(3,
+    {"ko": "흐린 수돗물을 마시는 옳은 방법은?",
+     "en": "What is the right way to make cloudy tap water safe?",
+     "zh": "浑浊的自来水，正确做法是？",
+     "ja": "濁った水道水の正しい飲み方は？"},
+    [{"ko": "그냥 마신다", "en": "Drink it as it is", "zh": "直接喝", "ja": "そのまま飲む"},
+     {"ko": "깨끗한 천으로 거른 뒤 1분 이상 굴려서 끓인다", "en": "Filter through a clean cloth, then bring to a rolling boil for a full minute", "zh": "用干净布过滤后翻滚煮沸 1 分钟以上", "ja": "きれいな布でこし、1分以上完全に沸騰させる"},
+     {"ko": "향 첨가 표백제를 넣는다", "en": "Add scented bleach", "zh": "加香味漂白剂", "ja": "香り付き漂白剤を入れる"},
+     {"ko": "얼렸다가 녹인다", "en": "Freeze it and thaw", "zh": "冻住再化开", "ja": "凍らせて溶かす"}],
+    1,
+    {"ko": "굴리는 끓임(rolling boil) 1분. 끓일 수 없으면 무향 5~9% 염소표백제를 3.8L당 8방울(흐린 물 16방울). 향 첨가·세제 금지. (06절)",
+     "en": "Rolling boil for one minute. If you cannot boil: 8 drops of unscented 5–9% bleach per 3.8 L (16 drops if cloudy). Never scented, never detergent. (Section 06)",
+     "zh": "翻滚煮沸 1 分钟。不能煮时：无香型 5~9% 漂白剂每 3.8 升 8 滴（浑浊 16 滴）；禁止加香或洗涤剂。（第 06 节）",
+     "ja": "ローリングボイルで1分。沸かせないときは無香の5〜9%塩素漂白剤を3.8Lに8滴（濁りは16滴）。香り付き・洗剤は禁止。（06節）"})
+
+add(3,
+    {"ko": "7일 식량의 좋은 구성은?",
+     "en": "What is a good composition for seven days of food?",
+     "zh": "七天食物的好组合是？",
+     "ja": "7日分の食料のよい構成は？"},
+    [{"ko": "조리용 식재료만 있다", "en": "Cooking ingredients only", "zh": "只有烹饪食材", "ja": "調理用食材だけ"},
+     {"ko": "바로 먹는 것 60% + 조리하는 것 40%", "en": "60% ready-to-eat + 40% to cook", "zh": "即食 60% + 烹调 40%", "ja": "すぐ食べるもの60%＋調理40%"},
+     {"ko": "과자·사탕만 있다", "en": "Candy and sweets only", "zh": "只有糖果", "ja": "お菓子だけ"},
+     {"ko": "냉동식품만 있다", "en": "Frozen food only", "zh": "只有冷冻食品", "ja": "冷凍食品だけ"}],
+    1,
+    {"ko": "조리는 가스와 물을 쓴다. 정전 2일째부터 조리를 줄이고 즉석식으로 전환. 1인 1일 2,000kcal. (06절)",
+     "en": "Cooking needs gas and water. Cut cooking from day two and switch to ready-to-eat. 2,000 kcal per person per day. (Section 06)",
+     "zh": "烹调要燃气和水，从第二天起减少烹调，改用即食食品。每人每天 2,000 千卡。（第 06 节）",
+     "ja": "調理はガスと水が要る。2日目から減らして即食へ。1人1日2,000kcal。（06節）"})
+
+# ---------------- Section 4: 브레이크 스톤 ----------------
+add(4,
+    {"ko": "브레이크 스톤 — 단계 전환은 무엇으로 판단하나?",
+     "en": "Braking stone — what decides a stage change?",
+     "zh": "制动石 — 阶段切换靠什么判断？",
+     "ja": "ブレーキストーン — 段階の切り替えは何で判断する？"},
+    [{"ko": "기분과 느낌", "en": "Mood and feeling", "zh": "心情和感觉", "ja": "気分や勘"},
+     {"ko": "뉴스 2건 + 현실 신호 1건 같은 미리 정한 신호", "en": "Pre-set signals such as two news items plus one real-world sign", "zh": "预先定好的信号：两条新闻加一个现实征兆", "ja": "ニュース2件＋現実の兆候1件など、あらかじめ決めた信号"},
+     {"ko": "이웃이 먼저 움직이면 따라간다", "en": "Follow the neighbours", "zh": "跟着邻居", "ja": "隣に合わせる"},
+     {"ko": "119에 물어보고 정한다", "en": "Call 119 and ask", "zh": "打 119 问", "ja": "119に聞く"}],
+    1,
+    {"ko": "전환은 감정이 아니라 신호로. 신호를 보면 8시간 안에 실행한다. (07절)",
+     "en": "Stages follow signals, not feelings. Act within eight hours of seeing them. (Section 07)",
+     "zh": "切换靠信号不靠情绪；看到信号 8 小时内执行。（第 07 节）",
+     "ja": "段階は感情ではなく信号。兆候を見たら8時間以内に実行。（07節）"})
+
+add(4,
+    {"ko": "‘황색(징후)’ 단계에서 24시간 안에 하는 일은?",
+     "en": "What happens within 24 hours at Yellow (signs)?",
+     "zh": "“黄色（征兆）”阶段 24 小时内做什么？",
+     "ja": "「黄色（兆候）」段階で24時間以内にやることは？"},
+    [{"ko": "이사 갈 집을 계약한다", "en": "Sign a lease on a new home", "zh": "签一份新房子的租约", "ja": "引っ越し先を契約する"},
+     {"ko": "생수 2일분 추가, 현금 인출, 차량 연료, 파워뱅크·라디오 배터리 만충, 가족에게 공유", "en": "Add two days of water, withdraw cash, fill the car, charge power banks and radio batteries, tell the family", "zh": "多备两天水、取现金、加油、充满充电宝和收音机电池、通知家人", "ja": "水を2日分追加、現金引き出し、給油、モバイルバッテリーとラジオの電池を満充電、家族に共有"},
+     {"ko": "모든 전자기기를 끊어 버린다", "en": "Cut all electrical power", "zh": "切断所有电源", "ja": "すべての電源を切る"},
+     {"ko": "아이를 학교에서 데려와 방에 가둔다", "en": "Pull the children out of school and lock them in a room", "zh": "把孩子从学校接回并锁进房间", "ja": "子どもを学校から連れ戻して部屋に閉じ込める"}],
+    1,
+    {"ko": "황색 행동 목록. 징후 단계는 준비 단계이지 공포 단계가 아니다. (07절)",
+     "en": "The Yellow list. ‘Signs’ is a preparation stage, not a panic stage. (Section 07)",
+     "zh": "黄色行动清单。征兆阶段是准备阶段，不是恐慌阶段。（第 07 节）",
+     "ja": "黄色の行動リスト。兆候段階は準備であり、恐慌ではない。（07節）"})
+
+add(4,
+    {"ko": "정전이 3일 이상 계속되는 ‘적색’ 단계에서 맞는 것은?",
+     "en": "At Red (an outage lasting three days or more), which is right?",
+     "zh": "停电超过三天的“红色”阶段，正确的是？",
+     "ja": "停電が3日以上続く「赤色」段階で正しいのは？"},
+    [{"ko": "물 배급 1인 2L/일, 조리 1일 1회, 이동 금지, 가족은 한 방에 모임", "en": "Ration water at 2 L per person per day, cook once a day, no travel, gather the family in one room", "zh": "每人每天 2 升配给，每天只煮一次，不外出，全家待在一个房间", "ja": "水を1人1日2Lで配給、調理は1日1回、移動禁止、家族は一部屋に集まる"},
+     {"ko": "시내에 나가 전기가 있는 카페를 찾는다", "en": "Go downtown looking for a café with power", "zh": "进城找有电的咖啡店", "ja": "街に出て電気のあるカフェを探す"},
+     {"ko": "냉장고를 자주 열어 음식 상태를 확인한다", "en": "Open the fridge often to check the food", "zh": "经常开冰箱检查食物", "ja": "冷蔵庫をよく開けて確認する"},
+     {"ko": "물을 아끼려고 마시는 양을 줄인다", "en": "Drink less water to make it last", "zh": "少喝水来省水", "ja": "水を節約して飲む量を減らす"}],
+    0,
+    {"ko": "적색 행동. 음용 물을 줄이는 것은 가장 위험한 ‘절약’이다. (07절)",
+     "en": "Red actions. Cutting drinking water is the most dangerous form of saving. (Section 07)",
+     "zh": "红色行动。少喝饮用水是最危险的“节约”。（第 07 节）",
+     "ja": "赤色の行動。飲用の水を減らすのは最も危険な節約。（07節）"})
+
+add(4,
+    {"ko": "‘흑색(사회 혼란)’ 단계의 행동으로 맞는 것은?",
+     "en": "At Black (civil unrest), which is right?",
+     "zh": "“黑色（社会混乱）”阶段的正确行动是？",
+     "ja": "「黒色（社会の混乱）」段階の正しい行動は？"},
+    [{"ko": "외출 금지, 문단속, 불빛·소음 최소화, 배낭을 묶어 즉시 대피 준비", "en": "No going out, lock doors, minimise light and noise, keep a packed bag ready to leave at once", "zh": "不外出，锁门，减少灯光和声音，背包打好随时撤离", "ja": "外出禁止、戸締り、光と音を最小化、バッグをまとめ即避難準備"},
+     {"ko": "거리로 나가 정보를 수집한다", "en": "Go out to gather information", "zh": "上街收集信息", "ja": "街に出て情報収集"},
+     {"ko": "모든 불을 켜 두어 우리 집 위치를 표시한다", "en": "Keep all the lights on to mark the house", "zh": "把所有灯都开着做标记", "ja": "全ての灯りをつけて目印にする"},
+     {"ko": "경찰의 지시를 무시하고 자기 판단으로 움직인다", "en": "Ignore police instructions and act on your own judgement", "zh": "无视警方指令，自己判断", "ja": "警察の指示を無視して自分で動く"}],
+    0,
+    {"ko": "흑색 행동. 당국 지시만 따른다. 집을 지키되 떠날 준비도 묶어 둔다. (07절)",
+     "en": "Black actions. Follow only the authorities; hold the house but keep a bag ready. (Section 07)",
+     "zh": "黑色行动；只听从官方指示。守住家，同时把背包准备好。（第 07 节）",
+     "ja": "黒色の行動。当局の指示だけに従い、家を守りつつバッグも用意する。（07節）"})
+
+# ---------------- Section 5: 가족 ----------------
+add(5,
+    {"ko": "정전이 시작되면 가족 체크인 규칙은?",
+     "en": "What is the family check-in rule when the outage starts?",
+     "zh": "停电开始后，家人的报平安规则是？",
+     "ja": "停電が始まったときの家族の確認ルールは？"},
+    [{"ko": "하루 3번 정해진 시각(아침·오후·밤)에 짧은 문자로 확인한다", "en": "Three set times a day (morning, afternoon, night), confirmed by a short text", "zh": "每天三次固定时间（早、午、晚）发一条短信", "ja": "1日3回決まった時刻（朝・午後・夜）に短いメッセージで確認"},
+     {"ko": "가능한 한 계속 통화한다", "en": "Stay on a call as much as possible", "zh": "尽量一直打电话", "ja": "できるだけずっと通話する"},
+     {"ko": "필요할 때만 연락한다", "en": "Contact only if something comes up", "zh": "需要时才联系", "ja": "必要時だけ連絡する"},
+     {"ko": "SNS에 위치를 계속 공유한다", "en": "Share the location on social media continuously", "zh": "在社交平台持续共享位置", "ja": "SNSで位置を共有し続ける"}],
+    0,
+    {"ko": "휴대폰 배터리를 아낀다. 기본 시각은 오전 9시·오후 3시·밤 9시. (04·08절)",
+     "en": "Save the phone battery. Default times: 9 am, 3 pm and 9 pm. (Sections 04, 08)",
+     "zh": "节省手机电量。默认时间：上午 9 点、下午 3 点、晚上 9 点。（第 04、08 节）",
+     "ja": "スマホの電池を節約。基本は午前9時・午後3時・夜9時。（04・08節）"})
+
+add(5,
+    {"ko": "정전 첫날(D+1)에 할 일은?",
+     "en": "What do you do on day one (D+1) of an outage?",
+     "zh": "停电第一天（D+1）做什么？",
+     "ja": "停電初日（D+1）にすることは？"},
+    [{"ko": "상하기 쉬운 냉장고 음식부터 조리해 먹고, 남은 물·식량을 종이에 기록한다", "en": "Cook and eat the perishables from the fridge first; write down the water and food that remain", "zh": "先煮食容易坏的冰箱食物，把剩余的水和食物写在纸上", "ja": "傷みやすい冷蔵庫の食品から調理して食べ、残りの水・食料を紙に記録する"},
+     {"ko": "냉동실을 비워서 정리한다", "en": "Empty the freezer", "zh": "清空冷冻室", "ja": "冷凍室を空にする"},
+     {"ko": "모든 음식을 버린다", "en": "Throw all the food away", "zh": "把食物全扔了", "ja": "食品を全部捨てる"},
+     {"ko": "물을 모두 써 버린다", "en": "Use up the water", "zh": "把水用完", "ja": "水を使い切る"}],
+    0,
+    {"ko": "‘냉장고 소모전’ 뒤 잔량을 기록한다. 기록이 다음 날 배급의 기준이 된다. (08절)",
+     "en": "The fridge burn-down, then record what is left — that record becomes tomorrow's ration basis. (Section 08)",
+     "zh": "冰箱清仓战之后记录剩余量，这份记录是之后配给的依据。（第 08 节）",
+     "ja": "冷蔵庫の消費戦のあとに残量を記録。その記録が翌日の配給の基準になる。（08節）"})
+
+add(5,
+    {"ko": "가족 역할표에 있어야 할 역할이 아닌 것은?",
+     "en": "Which role does NOT belong on the family role sheet?",
+     "zh": "以下哪个不是家庭分工表里应有的角色？",
+     "ja": "家族の役割表にあるべきでないものは？"},
+    [{"ko": "총괄 — 단계 판단, 라디오 뉴스 정리", "en": "Lead — judges the stage, keeps the radio notes", "zh": "总指挥 — 判断阶段、整理收音机消息", "ja": "統括 — 段階判断、ラジオの要約"},
+     {"ko": "물·식량 담당 — 재고 파악과 배급", "en": "Water and food — stock count and ration", "zh": "水与食物 — 盘点库存与配给", "ja": "水・食料 — 在庫確認と配給"},
+     {"ko": "전력·조명 담당 — 파워뱅크·배터리", "en": "Power and light — power banks and batteries", "zh": "电力与照明 — 充电宝和电池", "ja": "電力・照明 — モバイルバッテリーと電池"},
+     {"ko": "SNS 홍보 담당 — 상황을 널리 알린다", "en": "Social media PR — broadcast the situation widely", "zh": "社交媒体宣传 — 广泛发布情况", "ja": "SNS広報 — 状況を広く発信する"}],
+    3,
+    {"ko": "역할은 총괄·물식량·전력조명·안전·어린이 5개. 대외 홍보는 역할이 아니다. (08절)",
+     "en": "The five roles are lead, water/food, power/light, safety and children. Public posting is not one of them. (Section 08)",
+     "zh": "五个角色：总指挥、水/食物、电力/照明、安全、孩子。对外发布不在其中。（第 08 节）",
+     "ja": "役割は統括・水食料・電力照明・安全・子どもの5つ。対外発信は役割ではない。（08節）"})
+
+add(5,
+    {"ko": "이 지침에서 가족에게 가장 먼저 가르치는 문장은?",
+     "en": "Which sentence do you teach the family first?",
+     "zh": "这份指令中，最先教给家人的一句话是？",
+     "ja": "この指針で家族に最初に教える言葉は？"},
+    [{"ko": "“곧 세상이 끝난다”", "en": "\u201cThe end is near\u201d", "zh": "“末日要来了”", "ja": "「もうすぐ世の終わりだ」"},
+     {"ko": "“우리는 집에서 버틴다. 물·식량은 일주일치가 있고, 라디오로 다음을 본다”", "en": "\u201cWe hold out at home. Water and food last a week, and the radio tells us what is next\u201d", "zh": "“我们留在家里撑住。水和食物够一周，收音机会告诉我们下一步”", "ja": "「私たちは家で耐える。水と食料は一週間分、次はラジオで見る」"},
+     {"ko": "“비상식량을 다 먹어 치운다”", "en": "\u201cEat all the emergency food now\u201d", "zh": "“把应急食物全吃掉”", "ja": "「非常食を全部食べる」"},
+     {"ko": "“밖에 나가 도와줄 사람을 찾는다”", "en": "\u201cGo outside and find help\u201d", "zh": "“出去找人帮忙”", "ja": "「外に出て助けを探す」"}],
+    1,
+    {"ko": "가족에게는 공포가 아니라 사실과 절차를 말한다. (03·08절)",
+     "en": "Give the family facts and procedure, not fear. (Sections 03, 08)",
+     "zh": "对家人说的是事实与步骤，不是恐惧。（第 03、08 节）",
+     "ja": "家族には恐怖ではなく、事実と手順を伝える。（03・08節）"})
+
+UI = {
+    "ko": {
+        "kicker": "가족 행동명령서 · 점검 퀴즈",
+        "h1": "지침이<br>몸에<br><em>박혔는가</em>",
+        "lede": "『가족 행동명령서』의 모든 절을 24개 질문으로 점검합니다. 보기를 고르면 즉시 정답과 해설이 나오고, 마지막에 숙달도 점수가 표시됩니다.",
+        "summaryTitle": "지침 5줄 요약",
+        "summary": [
+            "집을 나서지 않는다. 화재·가스 누출·침수·대피 명령·응급 의료만 예외.",
+            "전기는 끊기기 전에 준비한다: LED 랜턴, 수동 라디오, 파워뱅크, 현금, 물.",
+            "정보는 라디오로 받는다 — KBS 1라디오(서울 FM 97.3 / AM 711). 휴대폰은 아낀다.",
+            "물·식량 7일치를 집에 둔다: 1인 1일 물 3.8L, 2,000kcal.",
+            "가족은 약속으로 움직인다: 하루 3번 확인, 밖이면 즉시 귀가, 역할은 미리 정한다."
+        ],
+        "progress": "답한 문항",
+        "correct": "정답",
+        "wrong": "오답 — 정답은",
+        "why": "해설",
+        "reset": "다시 풀기",
+        "print": "인쇄",
+        "linkPlaybook": "원문 『가족 행동명령서』 보기",
+        "verdictGood": "숙달 — 가족에게 그대로 설명할 수 있다.",
+        "verdictMid": "양호 — 틀린 절만 다시 읽으면 된다.",
+        "verdictLow": "복습 필요 — 『가족 행동명령서』를 처음부터 다시 숙지하자.",
+        "sectionScore": "이 절 점수",
+        "hint": "질문은 위에서부터, 또는 아무 곳이나 누르면 된다. 답을 고르면 결과가 저장된다."
+    },
+    "en": {
+        "kicker": "FAMILY ACTION ORDERS · CHECK QUIZ",
+        "h1": "Is the plan<br>in your<br><em>bones?</em>",
+        "lede": "Twenty-four questions check every section of the Family Action Orders. Pick an option and the answer with its reason appears at once; a mastery score closes the quiz.",
+        "summaryTitle": "The plan in five lines",
+        "summary": [
+            "Stay in your own home. Leaving is only for fire, gas leak, flooding, an evacuation order or a medical emergency.",
+            "Prepare power before it drops: LED lantern, hand-crank radio, charged power banks, cash, water.",
+            "Get news from the radio — KBS Radio 1 (FM 97.3 / AM 711 in Seoul). Ration the phone.",
+            "Keep seven days of water and food: 3.8 L water and 2,000 kcal per person per day.",
+            "Move as a family by agreement: three check-ins a day, get home at once if out, roles assigned in advance."
+        ],
+        "progress": "answered",
+        "correct": "Correct",
+        "wrong": "Wrong — the answer is",
+        "why": "Why",
+        "reset": "Start over",
+        "print": "Print",
+        "linkPlaybook": "Read the full Family Action Orders",
+        "verdictGood": "Mastered — you can explain it to the family as it is.",
+        "verdictMid": "Good — re-read only the sections you missed.",
+        "verdictLow": "Needs review — read the Family Action Orders again from the top.",
+        "sectionScore": "section score",
+        "hint": "Work top to bottom or start anywhere. Every answer is saved in this browser."
+    },
+    "zh": {
+        "kicker": "家庭行动指令 · 检验问答",
+        "h1": "行动指令<br>记住了<br><em>吗？</em>",
+        "lede": "用 24 个问题检验《家庭行动指令》的每一节。选择选项后会立即显示答案与解释，最后给出掌握度评分。",
+        "summaryTitle": "指令五句话",
+        "summary": [
+            "待在自己家里。只有火灾、燃气泄漏、洪水、撤离命令或急救才离开。",
+            "停电之前就准备好：LED 提灯、手摇收音机、充满电的充电宝、现金、水。",
+            "用收音机获取信息——KBS 第一广播（首尔 FM 97.3 / AM 711）。手机省着用。",
+            "家里备七天份的水和食物：每人每天水 3.8 升、热量 2,000 千卡。",
+            "家人按约定行动：每天三次报平安，在外立即回家，角色预先定好。"
+        ],
+        "progress": "已答",
+        "correct": "正确",
+        "wrong": "错误 — 正确答案是",
+        "why": "解释",
+        "reset": "重新作答",
+        "print": "打印",
+        "linkPlaybook": "查看原《家庭行动指令》",
+        "verdictGood": "掌握 — 能原样向家人说明。",
+        "verdictMid": "良好 — 只重读答错的节即可。",
+        "verdictLow": "需要复习 — 从头再读一遍《家庭行动指令》。",
+        "sectionScore": "本节得分",
+        "hint": "从上往下答，或从任意一题开始。每个作答都会保存在此浏览器中。"
+    },
+    "ja": {
+        "kicker": "家族行動指針 · 点検クイズ",
+        "h1": "指針は<br>身に<br><em>ついたか</em>",
+        "lede": "『家族行動指針』のすべての節を24問で点検します。選択肢を選ぶとすぐに正解と解説が出て、最後に習熟度スコアが表示されます。",
+        "summaryTitle": "指針の五か条",
+        "summary": [
+            "自分の家にとどまる。出るのは火災・ガス漏れ・浸水・避難命令・救急のときだけ。",
+            "電気が落ちる前に準備する：LEDランタン、手回しラジオ、満充電のモバイルバッテリー、現金、水。",
+            "情報はラジオから——KBS第1ラジオ（ソウル FM 97.3 / AM 711）。スマホは節約する。",
+            "水と食料は7日分：1人1日 水3.8L、2,000kcal。",
+            "家族は約束で動く：1日3回の確認、外にいれば即帰宅、役割は事前に決める。"
+        ],
+        "progress": "回答済み",
+        "correct": "正解",
+        "wrong": "不正解 — 正解は",
+        "why": "解説",
+        "reset": "やり直す",
+        "print": "印刷",
+        "linkPlaybook": "原本の『家族行動指針』を見る",
+        "verdictGood": "習熟 — そのまま家族に説明できる。",
+        "verdictMid": "良好 — 間違えた節だけ読み直せば十分。",
+        "verdictLow": "要復習 — 『家族行動指針』を最初から読み直そう。",
+        "sectionScore": "この節の得点",
+        "hint": "上から順に、またはどこからでも解けます。回答はこのブラウザーに保存されます。"
+    }
+}
+
+CSS = r"""
+:root{
+  --paper:#f7f4ec; --paper2:#efeadd; --ink:#17160f; --ink2:#403d33; --ink3:#6c675a;
+  --rule:#d9d2bf; --accent:#b23a12; --accent2:#1f5a4a; --card:#fbf9f2; --thead:#ece6d6;
+  --ok:#2c6b3f; --okbg:#e7f0e6; --bad:#a02a1f; --badbg:#f6e3df;
+}
+:root[data-theme="dark"]{
+  --paper:#16150f; --paper2:#1f1d15; --ink:#f2eee3; --ink2:#cfc9b8; --ink3:#9b9585;
+  --rule:#3a372b; --accent:#e07a4a; --accent2:#7fc4ad; --card:#1b1912; --thead:#24221a;
+  --ok:#84c98f; --okbg:#1c2a1f; --bad:#f08a7e; --badbg:#2e1b17; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","PingFang SC",sans-serif;font-size:17px;line-height:1.72;word-break:keep-all;overflow-wrap:break-word}
+@supports (text-wrap:pretty){p{text-wrap:pretty} h1,h2{text-wrap:balance}}
+.wrap{max-width:920px;margin:0 auto;padding:0 28px}
+a{color:var(--accent);text-decoration-thickness:1px;text-underline-offset:3px}
+.topbar{border-bottom:1px solid var(--rule);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.04em;color:var(--ink3)}
+.topbar .wrap{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;flex-wrap:wrap}
+.topbar .right{display:flex;align-items:center;gap:10px}
+.langs a{display:inline-block;padding:2px 7px;color:var(--ink3);text-decoration:none;border:1px solid transparent;border-radius:2px}
+.langs a.on{color:var(--ink);border-color:var(--rule)}
+.langs a:hover{color:var(--accent)}
+.themebtn{width:30px;height:30px;border:1px solid var(--rule);border-radius:50%;background:transparent;cursor:pointer;position:relative;padding:0}
+.themebtn .moon,.themebtn .sun{position:absolute;inset:0;margin:auto;border-radius:50%;transition:opacity .15s}
+.themebtn .moon{width:12px;height:12px;box-shadow:inset 4px -3px 0 0 var(--ink)}
+.themebtn .sun{width:9px;height:9px;background:var(--ink);box-shadow:0 0 0 2px var(--paper),0 0 0 3px var(--ink)}
+:root[data-theme="light"] .themebtn .sun{opacity:0}
+:root[data-theme="dark"] .themebtn .moon{opacity:0}
+header.hero{padding-top:58px;padding-bottom:30px;border-bottom:1px solid var(--rule)}
+.kicker{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+h1{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-weight:600;font-size:clamp(34px,5.4vw,58px);line-height:1.12;letter-spacing:-.03em;margin:0 0 18px}
+h1 em{font-style:normal;color:var(--accent2)}
+.lede{font-size:18px;color:var(--ink2);max-width:700px;margin:0 0 22px}
+.summary{border:1px solid var(--rule);background:var(--card);padding:16px 20px;margin:18px 0 14px}
+.summary h2{font-size:15px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--accent);margin:0 0 8px}
+.summary ol{margin:0;padding-left:20px}
+.summary li{font-size:14.5px;color:var(--ink2);margin-bottom:3px}
+.hero-links{font-size:14px;color:var(--ink3)}
+main{padding:26px 0 70px}
+.scorebar{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule);padding:10px 0;margin-bottom:24px;display:flex;align-items:center;gap:14px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink3)}
+.scorebar .bar{flex:1 1 140px;height:6px;background:var(--paper2);border:1px solid var(--rule)}
+.scorebar .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.scorebar b{color:var(--ink);font-variant-numeric:tabular-nums}
+button.ghost{font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.04em;padding:6px 12px;border:1px solid var(--rule);background:transparent;color:var(--ink2);cursor:pointer;border-radius:2px}
+button.ghost:hover{border-color:var(--accent);color:var(--accent)}
+h2.sec{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-weight:600;font-size:clamp(22px,2.6vw,28px);line-height:1.3;letter-spacing:-.02em;margin:46px 0 4px}
+h2.sec .num{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;letter-spacing:.08em;color:var(--accent);margin-right:10px;vertical-align:middle;font-weight:400}
+.sec-meta{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink3);margin:0 0 16px}
+.q{border-top:1px solid var(--rule);padding:18px 0 6px}
+.q+.q{border-top:1px dashed var(--rule)}
+.q-head{display:flex;gap:10px;align-items:baseline}
+.q-id{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--accent);flex:0 0 auto;min-width:26px}
+.q-text{font-weight:600;color:var(--ink);margin:0 0 10px;font-size:16.5px;line-height:1.55;word-break:keep-all}
+.opts{display:grid;gap:6px;margin:0 0 8px;padding:0;border:0}
+.opt{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;font:inherit;font-size:15px;line-height:1.5;color:var(--ink2);background:var(--paper);border:1px solid var(--rule);border-radius:2px;padding:9px 12px;cursor:pointer;word-break:keep-all}
+.opt:hover{border-color:var(--accent)}
+.opt .mark{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;color:var(--ink3);flex:0 0 auto;min-width:16px;padding-top:1px}
+.opt.correct{border-color:var(--ok);background:var(--okbg);color:var(--ink)}
+.opt.correct .mark{color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg);color:var(--ink)}
+.opt.wrong .mark{color:var(--bad)}
+.opt:disabled{cursor:default;opacity:1}
+.fb{font-size:14.5px;line-height:1.55;margin:4px 0 12px;padding:9px 12px;border-left:3px solid var(--rule);background:var(--paper2);color:var(--ink2);display:none}
+.fb.show{display:block}
+.fb.ok{border-left-color:var(--ok)}
+.fb.bad{border-left-color:var(--bad)}
+.fb .tag{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.04em;margin-right:8px}
+.fb.ok .tag{color:var(--ok)} .fb.bad .tag{color:var(--bad)}
+.fb .why{display:block;margin-top:4px;color:var(--ink3);font-size:13.5px}
+.fb .why b{color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.05em;margin-right:6px;font-weight:400}
+.verdict{border:1px solid var(--rule);background:var(--card);padding:16px 20px;margin:30px 0 0;display:none}
+.verdict.show{display:block}
+.verdict h3{margin:0 0 4px;font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-size:22px;letter-spacing:-.01em}
+.verdict .pct{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-size:40px;color:var(--accent);font-variant-numeric:tabular-nums;line-height:1}
+.verdict .vrow{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
+.verdict p{margin:6px 0 0;color:var(--ink2)}
+footer{border-top:1px solid var(--rule);padding:22px 0 60px;font-size:13px;color:var(--ink3)}
+@media (max-width:720px){
+  .wrap{padding:0 18px}
+  body{font-size:16px}
+  header.hero{padding-top:38px;padding-bottom:22px}
+  .topbar .wrap{padding:8px 0}
+  h2.sec{margin-top:34px}
+  .opt{padding:10px}
+}
+@media (max-width:420px){
+  .wrap{padding:0 14px}
+  h1{font-size:32px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+@media print{
+  .topbar,.scorebar,.hero-links,.verdict button,.fb .why{display:none!important}
+  body{background:#fff;color:#000;font-size:11pt}
+  .q{page-break-inside:avoid}
+  a{color:#000;text-decoration:none}
+  .opt{border-color:#bbb}
+}
+"""
+
+JS = r"""
+(function(){
+  var D=window.QA, L=D.lang, KEY='family-qa.v1.'+L, mem={};
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return Object.assign({},mem)}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}}
+  var st=load(), total=D.questions.length;
+  var tbtn=document.querySelector('[data-theme-toggle]');
+  if(tbtn)tbtn.addEventListener('click',function(ev){
+    var r=document.documentElement,next=r.dataset.theme==='dark'?'light':'dark';
+    if(ev.shiftKey){try{localStorage.removeItem('family-qa.theme')}catch(e){} r.dataset.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';return;}
+    r.dataset.theme=next;try{localStorage.setItem('family-qa.theme',next)}catch(e){}
+  });
+  var pbtn=document.getElementById('print');
+  if(pbtn)pbtn.addEventListener('click',function(){window.print()});
+  var main=document.getElementById('quiz'), groups=[];
+  D.sections.forEach(function(sec,i){
+    var h=document.createElement('h2'); h.className='sec'; h.id='sec'+i;
+    h.innerHTML='<span class="num">'+('0'+(i+1)).slice(-2)+'</span>'+esc(sec.title);
+    main.appendChild(h);
+    var meta=document.createElement('p'); meta.className='sec-meta'; meta.dataset.meta=i; main.appendChild(meta);
+    var list=D.questions.filter(function(q){return q.sec===i});
+    groups.push({i:i, list:list, meta:meta});
+    list.forEach(function(q){ main.appendChild(renderQ(q)); });
+  });
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function renderQ(q){
+    var d=document.createElement('div'); d.className='q'; d.id='qq-'+q.id; d.dataset.qid=q.id;
+    var head=document.createElement('div'); head.className='q-head';
+    head.innerHTML='<span class="q-id">'+q.id.replace('q','Q')+'</span>';
+    var qt=document.createElement('p'); qt.className='q-text'; qt.textContent=q.q; head.appendChild(qt);
+    d.appendChild(head);
+    var opts=document.createElement('div'); opts.className='opts'; opts.setAttribute('role','group');
+    q.opts.forEach(function(text,ix){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.dataset.ix=ix;
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML='<span class="mark">'+'ABCD'[ix]+'</span><span>'+esc(text)+'</span>';
+      b.addEventListener('click',function(){ answer(q,b); });
+      opts.appendChild(b);
+    });
+    d.appendChild(opts);
+    var fb=document.createElement('div'); fb.className='fb'; d.appendChild(fb);
+    return d;
+  }
+  function answer(q, btn){
+    var cur=st[q.id];
+    if(cur!==undefined) return;
+    var ix=parseInt(btn.dataset.ix,10);
+    st[q.id]=ix; save(st);
+    paintQ(q);
+    paintScore();
+  }
+  function paintQ(q){
+    var cur=st[q.id]; if(cur===undefined) return;
+    var d=document.getElementById('qq-'+q.id); if(!d) return;
+    var ok=cur===q.a;
+    d.querySelectorAll('.opt').forEach(function(b){
+      var ix=parseInt(b.dataset.ix,10);
+      b.disabled=true;
+      b.setAttribute('aria-pressed', ix===cur?'true':'false');
+      if(ix===q.a) b.classList.add('correct');
+      if(ix===cur && !ok) b.classList.add('wrong');
+    });
+    var fb=d.querySelector('.fb');
+    fb.className='fb show '+(ok?'ok':'bad');
+    fb.innerHTML='<span class="tag">'+(ok?esc(D.ui.correct):esc(D.ui.wrong)+' '+esc(q.opts[q.a]))+'</span><span class="why"><b>'+esc(D.ui.why)+'</b>'+esc(q.why)+'</span>';
+  }
+  function paintScore(){
+    var answered=0, right=0;
+    D.questions.forEach(function(q){ if(st[q.id]!==undefined){answered++; if(st[q.id]===q.a) right++;} });
+    document.getElementById('ptext').textContent=answered+' / '+total;
+    document.getElementById('ctext').textContent=D.ui.correct+' '+right;
+    document.getElementById('pbar').style.width=(total?answered/total*100:0)+'%';
+    groups.forEach(function(g){
+      var n=0, r=0;
+      g.list.forEach(function(q){ if(st[q.id]!==undefined){n++; if(st[q.id]===q.a) r++;} });
+      g.meta.textContent=D.ui.sectionScore+' '+r+' / '+g.list.length;
+    });
+    var v=document.getElementById('verdict');
+    if(answered===total){
+      var pct=Math.round(right/total*100);
+      var msg = pct>=90 ? D.ui.verdictGood : (pct>=70 ? D.ui.verdictMid : D.ui.verdictLow);
+      v.classList.add('show');
+      v.querySelector('.pct').textContent=pct+'%';
+      v.querySelector('.vmsg').textContent=right+' / '+total+' · '+msg;
+    } else {
+      v.classList.remove('show');
+    }
+  }
+  document.getElementById('reset').addEventListener('click',function(){
+    st={}; save(st);
+    D.questions.forEach(function(q){
+      var d=document.getElementById('qq-'+q.id); if(!d) return;
+      d.querySelectorAll('.opt').forEach(function(b){ b.disabled=false; b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false'); });
+      var fb=d.querySelector('.fb'); fb.className='fb'; fb.innerHTML='';
+    });
+    paintScore();
+    window.scrollTo({top:0,behavior:'auto'});
+  });
+  D.questions.forEach(paintQ);
+  paintScore();
+  window.__QA={state:function(){return Object.assign({},st)}, total:total, lang:L};
+})();
+"""
+
+HTML_T = """<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+<meta name="theme-color" content="#f7f4ec" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16150f" media="(prefers-color-scheme: dark)">
+<script>(function(){{try{{var r=document.documentElement;var s=localStorage.getItem('family-qa.theme');if(s==='light'||s==='dark'){{r.dataset.theme=s;return;}}var o=!!(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.theme=o?'dark':'light';}}catch(e){{}}}})();</script>
+<link rel="alternate" hreflang="ko" href="https://dogebi.github.io/family-ai-blackout-qa/">
+<link rel="alternate" hreflang="en" href="https://dogebi.github.io/family-ai-blackout-qa/en/">
+<link rel="alternate" hreflang="zh" href="https://dogebi.github.io/family-ai-blackout-qa/zh/">
+<link rel="alternate" hreflang="ja" href="https://dogebi.github.io/family-ai-blackout-qa/ja/">
+<style>{css}</style>
+</head>
+<body>
+<div class="topbar"><div class="wrap">
+  <span>{kicker}</span>
+  <span class="right">
+    <span class="langs">{langs}</span>
+    <button class="ghost" type="button" id="print">{print}</button>
+    <button class="themebtn" type="button" data-theme-toggle aria-label="Toggle theme"><span class="moon" aria-hidden="true"></span><span class="sun" aria-hidden="true"></span></button>
+  </span>
+</div></div>
+<header class="hero wrap">
+  <p class="kicker">{kicker2}</p>
+  <h1>{h1}</h1>
+  <p class="lede">{lede}</p>
+  <div class="summary"><h2>{summaryTitle}</h2><ol>{summary}</ol></div>
+  <p class="hero-links"><a href="{plan}">{linkPlaybook}</a></p>
+</header>
+<div class="wrap">
+<div class="scorebar" id="scorebar">
+  <span>{progress}: <b id="ptext">0 / 24</b></span>
+  <div class="bar"><i id="pbar"></i></div>
+  <b id="ctext"></b>
+  <button class="ghost" type="button" id="reset">{reset}</button>
+</div>
+<p class="hero-links" style="margin:0 0 8px">{hint}</p>
+<main id="quiz"></main>
+<div class="verdict" id="verdict" aria-live="polite">
+  <div class="vrow"><span class="pct">0%</span><h3 class="vmsg"></h3></div>
+  <p>{verdictNote}</p>
+</div>
+</div>
+<footer><div class="wrap">
+  <span>{footerLeft}</span><br>
+  <span>{footerRight}</span>
+</div></footer>
+<script>window.QA={data};</script>
+<script>{js}</script>
+</body>
+</html>
+"""
+
+TITLES = {
+    "ko": ("가족 행동명령서 — 점검 퀴즈", "가족 행동명령서 24문항 점검 Q&A. 정전·단수·식량 위기 행동 지침을 한국어·영어·중국어·일본어로 확인한다."),
+    "en": ("Family Action Orders — Check Quiz", "24-question Q&A check of the Family Action Orders: outage, water, food, radio, stages and family roles, in four languages."),
+    "zh": ("家庭行动指令 — 检验问答", "《家庭行动指令》24 题问答检验：停电、用水、食物、收音机、阶段与家人分工，四种语言。"),
+    "ja": ("家族行動指針 — 点検クイズ", "『家族行動指針』を24問で点検するQ&A。停電・断水・食料・ラジオ・段階・家族の役割を4言語で確認。"),
+}
+VERDICT_NOTE = {
+    "ko": "90% 이상 숙달 · 70% 이상 양호 · 그 아래는 복습 필요. 다시 풀기로 초기화할 수 있다.",
+    "en": "90% or more: mastered · 70% or more: good · below that: review again. Start over resets the answers.",
+    "zh": "90% 以上为掌握 · 70% 以上为良好 · 其余需复习。可用“重新作答”清空。",
+    "ja": "90%以上で習熟 · 70%以上で良好 · それ未満は復習。やり直すで初期化できる。",
+}
+FOOT = {
+    "ko": ("가족 행동명령서 점검 퀴즈 · 2026.12.28 · 4개 언어", "원칙: 집에서, 1주일, 라디오로."),
+    "en": ("Family Action Orders check quiz · 2026-12-28 · four languages", "Rule: at home, for a week, with the radio."),
+    "zh": ("家庭行动指令检验问答 · 2026-12-28 · 四种语言", "原则：在家里，一周，用收音机。"),
+    "ja": ("家族行動指針 点検クイズ · 2026-12-28 · 4言語", "原則：家で、一週間、ラジオで。"),
+}
+PLAYBOOK = {
+    "ko": "https://dogebi.github.io/family-ai-blackout-plan/",
+    "en": "https://dogebi.github.io/family-ai-blackout-plan/",
+    "zh": "https://dogebi.github.io/family-ai-blackout-plan/",
+    "ja": "https://dogebi.github.io/family-ai-blackout-plan/",
+}
+
+def lang_links(cur):
+    out=[]
+    for l in LANGS:
+        href = "./" if l==cur else f"../{l}/" if l!=cur else "./"
+        href = "./" if l == cur else f"../{l}/"
+        if l == cur:
+            href = "./"
+        out.append(f'<a class="{"on" if l==cur else ""}" href="{href}">{LANG_LABEL[l]}</a>')
+    return "".join(out)
+
+def build():
+    for lang in LANGS:
+        ui = UI[lang]
+        data = {
+            "lang": lang,
+            "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow")},
+            "sections": [{"title": s[lang]} for s in SECTIONS],
+            "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
+                           "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
+        }
+        js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
+        # fix language link paths: root page uses ./ for ko and ./en/ etc.; subpages use ../ for ko and ../xx/
+        links=[]
+        for l in LANGS:
+            if l==lang: href="./"
+            elif l=="ko": href="../" if lang!="ko" else "./"
+            else: href=f"../{l}/"
+            links.append(f'<a class="{"on" if l==lang else ""}" href="{href}">{LANG_LABEL[l]}</a>')
+        langs_html="".join(links)
+        summary="".join(f"<li>{html.escape(x)}</li>" for x in ui["summary"])
+        t = TITLES[lang]
+        page = HTML_T.format(
+            lang=lang, title=html.escape(t[0]), desc=html.escape(t[1]), css=CSS,
+            kicker=html.escape(ui["kicker"]), kicker2=html.escape(ui["kicker"]),
+            h1=ui["h1"], lede=html.escape(ui["lede"]),
+            summaryTitle=html.escape(ui["summaryTitle"]), summary=summary,
+            plan=PLAYBOOK[lang], linkPlaybook=html.escape(ui["linkPlaybook"]),
+            langs=langs_html, print=html.escape(ui["print"]),
+            progress=html.escape(ui["progress"]), reset=html.escape(ui["reset"]),
+            hint=html.escape(ui["hint"]), verdictNote=html.escape(VERDICT_NOTE[lang]),
+            footerLeft=html.escape(FOOT[lang][0]), footerRight=html.escape(FOOT[lang][1]),
+            data=js_data, js=JS,
+        )
+        dest = OUT / ("index.html" if lang=="ko" else f"{lang}/index.html")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(page, encoding="utf-8")
+        print(lang, len(page), dest)
+
+if __name__ == "__main__":
+    build()
