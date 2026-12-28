@@ -92,12 +92,10 @@ def best_rows(con):
 def beat_stats(con, score: int):
     rows = best_rows(con)
     n = len(rows)
+    greater = sum(1 for r in rows if r["score"] > score)
     below = sum(1 for r in rows if r["score"] < score)
-    rank = 1 + below
-    if n <= 1:
-        beat = 0 if n == 1 else 0
-    else:
-        beat = round(100 * below / (n - 1))
+    rank = greater + 1
+    beat = round(100 * below / (n - 1)) if n > 1 else 0
     return {"count": n, "rank": rank, "beat": beat}
 
 
