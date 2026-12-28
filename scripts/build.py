@@ -153,29 +153,29 @@ add(2,
      "zh": "长时间停电时，最先打开什么？",
      "ja": "停電が長引くとき、最初に点けるものは？"},
     [{"ko": "유튜브", "en": "YouTube", "zh": "YouTube", "ja": "YouTube"},
-     {"ko": "KBS 1라디오", "en": "KBS Radio 1", "zh": "KBS 第一广播", "ja": "KBS第1ラジオ"},
-     {"ko": "카카오톡 그룹방", "en": "The group chat", "zh": "群聊", "ja": "グループチャット"},
+     {"ko": "KBS 1라디오", "en": "NOAA Weather Radio (US) / BBC Radio 4 (UK)", "zh": "中央广播电视总台「中国之声」", "ja": "NHKラジオ第1（NHK AM）"},
+     {"ko": "카카오톡 그룹방", "en": "The group chat", "zh": "微信群聊", "ja": "グループチャット"},
      {"ko": "신문 앱", "en": "A news app", "zh": "新闻 App", "ja": "ニュースアプリ"}],
     1,
-    {"ko": "인터넷·앱이 먼저 죽고 라디오가 살아남는다. 한국의 법정 재난방송 주관은 KBS. (05절)",
-     "en": "Internet and apps die first; the radio survives. KBS is Korea's statutory disaster broadcaster. (Section 05)",
-     "zh": "网络和应用最先断，收音机还在；KBS 是韩国法定灾害广播机构。（第 05 节）",
-     "ja": "ネットとアプリが先に止まり、ラジオが生き残る。KBSは韓国の法定災害放送。（05節）"})
+    {"ko": "인터넷·앱이 먼저 죽고 라디오가 살아남는다. 한국의 법정 재난방송 주관은 KBS 1라디오. (05절)",
+     "en": "Internet and apps die first; the radio survives. In the US, NOAA Weather Radio is the all-hazards network; in the UK, BBC Radio 4 carries emergency bulletins. (Section 05)",
+     "zh": "网络和应用最先断，收音机还在。中国之声是国家应急广播，灾时发布权威信息。 (05节)",
+     "ja": "ネットとアプリが先に止まり、ラジオが生き残る。NHKは災害対策基本法の指定公共機関で、緊急警報放送も担う。 (05節)"})
 
 add(2,
     {"ko": "서울·수도권 KBS 1라디오 주파수는?",
-     "en": "What are the Seoul metro KBS Radio 1 frequencies?",
-     "zh": "首尔首都圈 KBS 第一广播的频率是？",
-     "ja": "ソウル首都圏のKBS第1ラジオ周波数は？"},
-    [{"ko": "FM 97.3 / AM 711", "en": "FM 97.3 / AM 711", "zh": "FM 97.3 / AM 711", "ja": "FM 97.3 / AM 711"},
-     {"ko": "FM 91.9 / AM 900", "en": "FM 91.9 / AM 900", "zh": "FM 91.9 / AM 900", "ja": "FM 91.9 / AM 900"},
-     {"ko": "FM 103.7 / AM 711", "en": "FM 103.7 / AM 711", "zh": "FM 103.7 / AM 711", "ja": "FM 103.7 / AM 711"},
-     {"ko": "FM 95.9 / AM 657", "en": "FM 95.9 / AM 657", "zh": "FM 95.9 / AM 657", "ja": "FM 95.9 / AM 657"}],
+     "en": "In the United States, which band carries NOAA Weather Radio all-hazards broadcasts?",
+     "zh": "北京地区「中国之声」（国家应急广播）的频率是？",
+     "ja": "東京のNHKラジオ第1（NHK AM）の周波数は？"},
+    [{"ko": "FM 97.3 / AM 711", "en": "162.400–162.550 MHz (7 channels)", "zh": "FM 106.1 / AM 639", "ja": "AM 594 kHz"},
+     {"ko": "FM 91.9 / AM 900", "en": "AM 594 kHz", "zh": "FM 99.0 / AM 540", "ja": "AM 666 kHz"},
+     {"ko": "FM 103.7 / AM 711", "en": "LW 198 kHz", "zh": "FM 89.3 / AM 981", "ja": "AM 729 kHz"},
+     {"ko": "FM 95.9 / AM 657", "en": "FM 88–108 MHz", "zh": "FM 103.9 / AM 711", "ja": "AM 828 kHz"}],
     0,
     {"ko": "서울 97.3 / 711. 103.7은 부산, 95.9는 MBC 표준FM. (05절)",
-     "en": "Seoul is 97.3 / 711. 103.7 is Busan, 95.9 is MBC FM. (Section 05)",
-     "zh": "首尔 97.3 / 711；103.7 是釜山，95.9 是 MBC 标准 FM。（第 05 节）",
-     "ja": "ソウル 97.3 / 711。103.7は釜山、95.9はMBC標準FM。（05節）"})
+     "en": "NOAA Weather Radio broadcasts between 162.400 and 162.550 MHz. In the UK, BBC Radio 4 longwave is 198 kHz. (Section 05)",
+     "zh": "北京 FM 106.1 / AM 639。全国中波 639·756·945·981·1008·1134·1377·1422·1539·1593 kHz；上海 FM 99.0 / AM 540，广州 FM 89.3，成都 FM 97.0。 (05节)",
+     "ja": "東京は AM 594 kHz。大阪 666、名古屋 729、札幌 567、福岡 612 kHz。NHK-FM は東京 82.5 MHz。 (05節)"})
 
 add(2,
     {"ko": "비상용 라디오 고르는 기준으로 맞지 않는 것은?",
@@ -424,7 +424,7 @@ UI = {
         "summary": [
             "Stay in your own home. Leaving is only for fire, gas leak, flooding, an evacuation order or a medical emergency.",
             "Prepare power before it drops: LED lantern, hand-crank radio, charged power banks, cash, water.",
-            "Get news from the radio — KBS Radio 1 (FM 97.3 / AM 711 in Seoul). Ration the phone.",
+            "Get news from the radio — NOAA Weather Radio 162.4–162.55 MHz (US) or BBC Radio 4 LW 198 kHz (UK). Ration the phone.",
             "Keep seven days of water and food: 3.8 L water and 2,000 kcal per person per day.",
             "Move as a family by agreement: three check-ins a day, get home at once if out, roles assigned in advance."
         ],
@@ -449,7 +449,7 @@ UI = {
         "summary": [
             "待在自己家里。只有火灾、燃气泄漏、洪水、撤离命令或急救才离开。",
             "停电之前就准备好：LED 提灯、手摇收音机、充满电的充电宝、现金、水。",
-            "用收音机获取信息——KBS 第一广播（首尔 FM 97.3 / AM 711）。手机省着用。",
+            "用收音机获取信息——中国之声（北京 FM 106.1 / AM 639）。手机省着用。",
             "家里备七天份的水和食物：每人每天水 3.8 升、热量 2,000 千卡。",
             "家人按约定行动：每天三次报平安，在外立即回家，角色预先定好。"
         ],
@@ -474,7 +474,7 @@ UI = {
         "summary": [
             "自分の家にとどまる。出るのは火災・ガス漏れ・浸水・避難命令・救急のときだけ。",
             "電気が落ちる前に準備する：LEDランタン、手回しラジオ、満充電のモバイルバッテリー、現金、水。",
-            "情報はラジオから——KBS第1ラジオ（ソウル FM 97.3 / AM 711）。スマホは節約する。",
+            "情報はラジオから——NHKラジオ第1（東京 AM 594kHz）。スマホは節約する。",
             "水と食料は7日分：1人1日 水3.8L、2,000kcal。",
             "家族は約束で動く：1日3回の確認、外にいれば即帰宅、役割は事前に決める。"
         ],
@@ -697,6 +697,345 @@ JS = r"""
 })();
 """
 
+# ---- additions (v2): gate, server stats, percentile hints, leaderboard chart, admin ----
+
+UI2 = {
+    "ko": {
+        "gateTitle": "시작 전 등록",
+        "gateNote": "이름과 전화번호는 기록 저장과 공개 순위표에 쓰입니다. 전화번호는 가운데가 가려져 공개됩니다.",
+        "nameLabel": "이름", "phoneLabel": "전화번호 (숫자만)", "start": "등록하고 시작",
+        "gateErr": "이름과 전화번호(7자리 이상)를 입력해 주세요.",
+        "who": "응답자", "change": "변경",
+        "hintRate": "이 문제 정답률 {r}%", "hintBeat": "상위 {p}% — 응답자의 {b}%를 앞섰습니다",
+        "boardTitle": "참가자 점수 비교",
+        "boardEmpty": "아직 기록이 없습니다. 첫 번째 기록을 남겨 보세요.",
+        "rank": "순위", "name": "이름", "phone": "전화번호", "scoreCol": "점수", "when": "시각", "langCol": "언어",
+        "maskedNote": "전화번호는 가운데가 가려진 채 공개됩니다.",
+        "submitted": "기록됨 — 전체 {n}명 중 {r}위 · {b}%의 응답자를 앞섰습니다",
+        "submitFail": "서버에 기록하지 못했습니다 — 인터넷 연결 또는 서비스 상태를 확인해 주세요.",
+        "adminLink": "관리자",
+        "noteCount": "응답자 {n}명"
+    },
+    "en": {
+        "gateTitle": "Register before you start",
+        "gateNote": "Your name and phone number save your result and appear on the public leaderboard. The phone number is masked in public.",
+        "nameLabel": "Name", "phoneLabel": "Phone (digits only)", "start": "Register and start",
+        "gateErr": "Enter a name and a phone number of at least 7 digits.",
+        "who": "Respondent", "change": "change",
+        "hintRate": "Correct rate on this question: {r}%", "hintBeat": "Top {p}% — you beat {b}% of respondents",
+        "boardTitle": "Participant scores",
+        "boardEmpty": "No records yet. Be the first.",
+        "rank": "Rank", "name": "Name", "phone": "Phone", "scoreCol": "Score", "when": "Time", "langCol": "Lang",
+        "maskedNote": "Phone numbers are shown masked.",
+        "submitted": "Recorded — rank {r} of {n} · you beat {b}% of respondents",
+        "submitFail": "Could not record on the server — check the connection or service status.",
+        "adminLink": "Admin",
+        "noteCount": "{n} respondents"
+    },
+    "zh": {
+        "gateTitle": "开始前登记",
+        "gateNote": "姓名和电话号码用于保存成绩并显示公开排行榜；电话号码公开时会打码。",
+        "nameLabel": "姓名", "phoneLabel": "电话号码（仅数字）", "start": "登记并开始",
+        "gateErr": "请输入姓名和至少 7 位数字的电话号码。",
+        "who": "答题者", "change": "更改",
+        "hintRate": "本题正确率 {r}%", "hintBeat": "超过 {b}% 的答题者 · 当前排名前 {p}%",
+        "boardTitle": "参与者得分对比",
+        "boardEmpty": "还没有记录，来留下第一条吧。",
+        "rank": "排名", "name": "姓名", "phone": "电话", "scoreCol": "得分", "when": "时间", "langCol": "语言",
+        "maskedNote": "电话号码公开时中间部分打码。",
+        "submitted": "已记录 — 共 {n} 人，排名第 {r}，超过 {b}% 的答题者",
+        "submitFail": "未能记录到服务器 — 请检查网络或服务状态。",
+        "adminLink": "管理",
+        "noteCount": "{n} 位答题者"
+    },
+    "ja": {
+        "gateTitle": "開始前の登録",
+        "gateNote": "名前と電話番号は記録の保存と公開順位表に使います。電話番号は公開時に一部伏せて表示します。",
+        "nameLabel": "名前", "phoneLabel": "電話番号（数字のみ）", "start": "登録して開始",
+        "gateErr": "名前と7桁以上の電話番号を入力してください。",
+        "who": "回答者", "change": "変更",
+        "hintRate": "この問題の正答率 {r}%", "hintBeat": "上位 {p}% — 回答者の {b}% を上回っています",
+        "boardTitle": "参加者の得点比較",
+        "boardEmpty": "まだ記録がありません。最初の一人になりましょう。",
+        "rank": "順位", "name": "名前", "phone": "電話番号", "scoreCol": "得点", "when": "時刻", "langCol": "言語",
+        "maskedNote": "電話番号は中央を伏せて公開します。",
+        "submitted": "記録しました — {n}名中{r}位・回答者の{b}%を上回っています",
+        "submitFail": "サーバーに記録できませんでした — 接続またはサービス状態を確認してください。",
+        "adminLink": "管理",
+        "noteCount": "回答者 {n}名"
+    },
+}
+
+CSS += r"""
+.gate{border:1px solid var(--rule);background:var(--card);padding:16px 18px;margin:0 0 18px}
+.gate h2{font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.08em;color:var(--accent);margin:0 0 6px;font-weight:600}
+.gate p{margin:0 0 10px;font-size:13.5px;color:var(--ink3);line-height:1.55}
+.gate-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.gate label{display:block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;color:var(--ink3);letter-spacing:.05em}
+.gate input{display:block;margin-top:3px;font:inherit;font-size:15px;padding:6px 9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:2px;min-width:180px}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme="dark"] button.primary{color:#16150f}
+.gate-err{color:var(--bad);font-size:13px;margin:8px 0 0;min-height:1em}
+.who{font-size:13.5px;color:var(--ink3);margin:0 0 14px}
+.who b{color:var(--ink)}
+.who button{font:inherit;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;border:1px solid var(--rule);background:transparent;color:var(--ink3);cursor:pointer;padding:2px 8px;margin-left:8px}
+.fb .hint{display:block;margin-top:5px;font-size:13px;color:var(--accent2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.board{margin:8px 0 0}
+.chartwrap{overflow-x:auto;border:1px solid var(--rule);background:var(--card);padding:8px 6px;margin:10px 0 14px}
+.chartwrap svg{display:block;min-width:520px}
+table.lbtable{width:100%;border-collapse:collapse;font-size:13.5px}
+table.lbtable th,table.lbtable td{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left}
+table.lbtable thead th{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.05em;color:var(--ink3);font-weight:600}
+table.lbtable tr.me td{color:var(--ink);font-weight:600}
+.note-small{font-size:12.5px;color:var(--ink3);margin:6px 0 0}
+"""
+
+JS = r"""
+(function(){
+  var D=window.QA, L=D.lang, API=String(window.QA_API||'').replace(/\/+$/,'');
+  var KEY='family-qa.v1.'+L, PKEY='family-qa.profile', mem={};
+  function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return Object.assign({},mem)}}
+  function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}}
+  function loadProfile(){try{var p=JSON.parse(localStorage.getItem(PKEY));if(p&&p.name&&p.phone)return p;}catch(e){} return null;}
+  function saveProfile(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
+  function maskPhone(p){p=String(p||'').replace(/\D/g,'');if(p.length<=4)return '****';return p.slice(0,3)+'-****-'+p.slice(-4);}
+  var st=load(), profile=loadProfile(), stats=null, me=null, submitting=false, submittedFor='';
+
+  var tbtn=document.querySelector('[data-theme-toggle]');
+  if(tbtn)tbtn.addEventListener('click',function(ev){
+    var r=document.documentElement,next=r.dataset.theme==='dark'?'light':'dark';
+    if(ev.shiftKey){try{localStorage.removeItem('family-qa.theme')}catch(e){} r.dataset.theme=(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';return;}
+    r.dataset.theme=next;try{localStorage.setItem('family-qa.theme',next)}catch(e){}
+  });
+  var pbtn=document.getElementById('print');
+  if(pbtn)pbtn.addEventListener('click',function(){window.print()});
+
+  var main=document.getElementById('quiz'), groups=[];
+  D.sections.forEach(function(sec,i){
+    var h=document.createElement('h2'); h.className='sec'; h.id='sec'+i;
+    h.innerHTML='<span class="num">'+('0'+(i+1)).slice(-2)+'</span>'+esc(sec.title);
+    main.appendChild(h);
+    var meta=document.createElement('p'); meta.className='sec-meta'; main.appendChild(meta);
+    var list=D.questions.filter(function(q){return q.sec===i});
+    groups.push({i:i, list:list, meta:meta});
+    list.forEach(function(q){ main.appendChild(renderQ(q)); });
+  });
+
+  function renderQ(q){
+    var d=document.createElement('div'); d.className='q'; d.id='qq-'+q.id; d.dataset.qid=q.id;
+    var head=document.createElement('div'); head.className='q-head';
+    head.innerHTML='<span class="q-id">'+q.id.replace('q','Q')+'</span>';
+    var qt=document.createElement('p'); qt.className='q-text'; qt.textContent=q.q; head.appendChild(qt);
+    d.appendChild(head);
+    var opts=document.createElement('div'); opts.className='opts'; opts.setAttribute('role','group');
+    q.opts.forEach(function(text,ix){
+      var b=document.createElement('button'); b.type='button'; b.className='opt'; b.dataset.ix=ix;
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML='<span class="mark">'+'ABCD'[ix]+'</span><span>'+esc(text)+'</span>';
+      b.addEventListener('click',function(){ answer(q,b); });
+      opts.appendChild(b);
+    });
+    d.appendChild(opts);
+    var fb=document.createElement('div'); fb.className='fb'; d.appendChild(fb);
+    return d;
+  }
+
+  function answer(q, btn){
+    if(!profile){ var g=document.getElementById('gate'); if(g)g.scrollIntoView({behavior:'smooth',block:'center'}); setGateErr(D.ui.gateErr); return; }
+    if(st[q.id]!==undefined) return;
+    var ix=parseInt(btn.dataset.ix,10);
+    st[q.id]=ix; save(st);
+    paintQ(q);
+    paintScore();
+    if(ix===q.a) hintFor(q);
+    maybeSubmit();
+  }
+
+  function hintFor(q){
+    var d=document.getElementById('qq-'+q.id); if(!d) return;
+    var fb=d.querySelector('.fb');
+    var parts=[];
+    if(stats&&stats.perQuestion){
+      var pq=stats.perQuestion.filter(function(x){return x.id===q.id})[0];
+      if(pq&&pq.n>0) parts.push(D.ui.hintRate.replace('{r}',pq.rate));
+    }
+    var sc=scoreNow();
+    if(API){
+      fetch(API+'/api/percentile?score='+sc).then(function(r){return r.json()}).then(function(p){
+        if(p&&p.count>1){ parts.push(D.ui.hintBeat.replace('{p}',p.rank>1?Math.round(100*p.rank/p.count):1).replace('{b}',p.beat)); paintHint(fb,parts); }
+      }).catch(function(){});
+    }
+    paintHint(fb,parts);
+  }
+  function paintHint(fb,parts){
+    if(!fb||!parts.length) return;
+    var h=fb.querySelector('.hint');
+    if(!h){ h=document.createElement('span'); h.className='hint'; fb.appendChild(h); }
+    h.textContent=parts.join(' · ');
+  }
+
+  function paintQ(q){
+    var cur=st[q.id]; if(cur===undefined) return;
+    var d=document.getElementById('qq-'+q.id); if(!d) return;
+    var ok=cur===q.a;
+    d.querySelectorAll('.opt').forEach(function(b){
+      var ix=parseInt(b.dataset.ix,10);
+      b.disabled=true;
+      b.setAttribute('aria-pressed', ix===cur?'true':'false');
+      if(ix===q.a) b.classList.add('correct');
+      if(ix===cur && !ok) b.classList.add('wrong');
+    });
+    var fb=d.querySelector('.fb');
+    fb.className='fb show '+(ok?'ok':'bad');
+    fb.innerHTML='<span class="tag">'+(ok?esc(D.ui.correct):esc(D.ui.wrong)+' '+esc(q.opts[q.a]))+'</span><span class="why"><b>'+esc(D.ui.why)+'</b>'+esc(q.why)+'</span>';
+  }
+
+  function scoreNow(){
+    var r=0;
+    D.questions.forEach(function(q){ if(st[q.id]===q.a) r++; });
+    return r;
+  }
+
+  function paintScore(){
+    var answered=0, right=0;
+    D.questions.forEach(function(q){ if(st[q.id]!==undefined){answered++; if(st[q.id]===q.a) right++;} });
+    document.getElementById('ptext').textContent=answered+' / '+D.questions.length;
+    document.getElementById('ctext').textContent=D.ui.correct+' '+right;
+    document.getElementById('pbar').style.width=(D.questions.length?answered/D.questions.length*100:0)+'%';
+    groups.forEach(function(g){
+      var n=0, r=0;
+      g.list.forEach(function(q){ if(st[q.id]!==undefined){n++; if(st[q.id]===q.a) r++;} });
+      g.meta.textContent=D.ui.sectionScore+' '+r+' / '+g.list.length;
+    });
+    var v=document.getElementById('verdict');
+    if(answered===D.questions.length){
+      var pct=Math.round(right/D.questions.length*100);
+      var msg = pct>=90 ? D.ui.verdictGood : (pct>=70 ? D.ui.verdictMid : D.ui.verdictLow);
+      v.classList.add('show');
+      v.querySelector('.pct').textContent=pct+'%';
+      v.querySelector('.vmsg').textContent=right+' / '+D.questions.length+' · '+msg;
+      v.querySelector('.vnote').textContent=D.verdictNote;
+    } else v.classList.remove('show');
+  }
+
+  /* ---- profile gate ---- */
+  function setGateErr(t){ var e=document.getElementById('gerr'); if(e)e.textContent=t||''; }
+  function applyProfile(){
+    var gate=document.getElementById('gate'), who=document.getElementById('who');
+    var opts=document.querySelectorAll('.opt');
+    if(profile){
+      if(gate)gate.style.display='none';
+      if(who){who.style.display='block'; who.innerHTML='<span>'+esc(D.ui.who)+': <b>'+esc(profile.name)+'</b> · '+esc(maskPhone(profile.phone))+'</span><button type="button" id="chg">'+esc(D.ui.change)+'</button>';}
+      var chg=document.getElementById('chg');
+      if(chg)chg.addEventListener('click',function(){ try{localStorage.removeItem(PKEY)}catch(e){} profile=null; if(pname)pname.value=''; if(pphone)pphone.value=''; applyProfile(); });
+      opts.forEach(function(b){ if(!b.closest('.q')||!st[b.closest('.q').dataset.qid]) b.disabled=false; });
+    } else {
+      if(gate)gate.style.display='block';
+      if(who)who.style.display='none';
+      document.querySelectorAll('.opt').forEach(function(b){ b.disabled=true; });
+      document.querySelectorAll('.opt').forEach(function(b){ if(b.getAttribute('aria-pressed')==='true') b.disabled=true; });
+    }
+    D.questions.forEach(function(q){ if(st[q.id]!==undefined) paintQ(q); });
+  }
+  var pname=document.getElementById('pname'), pphone=document.getElementById('pphone'), pstart=document.getElementById('pstart');
+  if(profile){ if(pname)pname.value=profile.name; if(pphone)pphone.value=profile.phone; }
+  if(pstart)pstart.addEventListener('click',function(){
+    var nm=(pname.value||'').replace(/\s+/g,' ').trim().slice(0,30), ph=(pphone.value||'').replace(/\D/g,'');
+    if(!nm||ph.length<7||ph.length>15){ setGateErr(D.ui.gateErr); return; }
+    setGateErr(''); profile={name:nm,phone:ph}; saveProfile(profile); applyProfile();
+    if(main)main.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+
+  /* ---- submit + leaderboard ---- */
+  function maybeSubmit(){
+    var answered=0; D.questions.forEach(function(q){ if(st[q.id]!==undefined) answered++; });
+    if(answered<D.questions.length||!profile||!API) return;
+    var ans=D.questions.map(function(q){ return st[q.id]===undefined?-1:st[q.id]; });
+    var sig=L+'|'+ans.join(',');
+    if(submitting||submittedFor===sig) return;
+    submitting=true; submittedFor=sig;
+    fetch(API+'/api/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:L,name:profile.name,phone:profile.phone,answers:ans})})
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      .then(function(res){
+        me=res; submitting=false;
+        var v=document.getElementById('verdict');
+        var p=v.querySelector('.verdict-sub')||document.createElement('p'); p.className='verdict-sub';
+        if(!p.parentNode) v.appendChild(p);
+        p.textContent=D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat);
+        reloadBoard();
+      })
+      .catch(function(){ submitting=false; submittedFor='';
+        var v=document.getElementById('verdict');
+        var p=v.querySelector('.verdict-sub')||document.createElement('p'); p.className='verdict-sub';
+        if(!p.parentNode) v.appendChild(p);
+        p.textContent=D.ui.submitFail;
+      });
+  }
+
+  function reloadBoard(){
+    if(!API) return;
+    fetch(API+'/api/leaderboard').then(function(r){return r.json()}).then(renderBoard).catch(function(){});
+    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; }).catch(function(){});
+  }
+
+  function renderBoard(d){
+    var box=document.getElementById('board'); if(!box) return;
+    var rows=(d&&d.rows)||[];
+    if(!rows.length){ box.innerHTML='<p class="note-small">'+esc(D.ui.boardEmpty)+'</p>'; return; }
+    var total=D.questions.length;
+    var show=rows.slice(0,12);
+    var mine=rows.filter(function(r){ return profile&&r.phone===maskPhone(profile.phone); })[0];
+    if(mine&&show.indexOf(mine)<0){ show=show.concat([mine]); }
+    var W=680, rowH=30, top=10, left=150, right=70;
+    var H=top+show.length*rowH+8;
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="'+H+'" role="img" aria-label="'+esc(D.ui.boardTitle)+'">';
+    show.forEach(function(r,i){
+      var y=top+i*rowH;
+      var isMe = mine && r.phone===mine.phone;
+      var bw=Math.max(2,(r.score/total)*(W-left-right));
+      s+='<text x="'+(left-8)+'" y="'+(y+17)+'" text-anchor="end" font-size="12.5" style="fill:'+(isMe?'var(--ink)':'var(--ink2)')+'">'+esc(String(r.name).slice(0,14))+'</text>';
+      s+='<rect x="'+left+'" y="'+(y+4)+'" width="'+(W-left-right)+'" height="17" style="fill:var(--paper2)"/>';
+      s+='<rect x="'+left+'" y="'+(y+4)+'" width="'+bw.toFixed(1)+'" height="17" style="fill:'+(isMe?'var(--accent)':'var(--ink3)')+'"/>';
+      s+='<text x="'+(left+bw+6)+'" y="'+(y+17)+'" font-size="12" style="fill:var(--ink3)">'+r.score+'/'+total+'</text>';
+    });
+    s+='</svg>';
+    var t='<div class="chartwrap">'+s+'</div>';
+    t+='<div class="tablewrap"><table class="lbtable"><thead><tr><th>'+esc(D.ui.rank)+'</th><th>'+esc(D.ui.name)+'</th><th>'+esc(D.ui.phone)+'</th><th>'+esc(D.ui.scoreCol)+'</th><th>'+esc(D.ui.langCol)+'</th><th>'+esc(D.ui.when)+'</th></tr></thead><tbody>';
+    rows.forEach(function(r){
+      var isMe = mine && r.phone===mine.phone;
+      t+='<tr class="'+(isMe?'me':'')+'"><td>'+r.rank+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+r.score+'/'+total+' ('+r.pct+'%)</td><td>'+esc(r.lang)+'</td><td>'+esc(String(r.at||'').replace('T',' ').slice(5,16))+'</td></tr>';
+    });
+    t+='</tbody></table></div><p class="note-small">'+esc(D.ui.maskedNote)+' · '+esc(D.ui.noteCount.replace('{n}',d.count))+'</p>';
+    box.innerHTML=t;
+  }
+
+  /* reset answers (keeps profile) */
+  document.getElementById('reset').addEventListener('click',function(){
+    st={}; save(st); submittedFor=''; me=null;
+    D.questions.forEach(function(q){
+      var d=document.getElementById('qq-'+q.id); if(!d) return;
+      d.querySelectorAll('.opt').forEach(function(b){ b.disabled=false; b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false'); });
+      var fb=d.querySelector('.fb'); fb.className='fb'; fb.innerHTML='';
+    });
+    var v=document.getElementById('verdict'); var sub=v.querySelector('.verdict-sub'); if(sub)sub.remove();
+    paintScore(); applyProfile();
+    window.scrollTo({top:0,behavior:'auto'});
+  });
+
+  /* boot */
+  D.questions.forEach(function(q){ if(st[q.id]!==undefined) paintQ(q); });
+  paintScore(); applyProfile();
+  if(API){
+    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; }).catch(function(){});
+    reloadBoard();
+    maybeSubmit();
+  }
+  window.__QA={state:function(){return Object.assign({},st)}, profile:function(){return profile?Object.assign({},profile):null}, total:D.questions.length, lang:L, api:API};
+})();
+"""
+
+
 HTML_T = """<!doctype html>
 <html lang="{lang}">
 <head>
@@ -730,6 +1069,17 @@ HTML_T = """<!doctype html>
   <p class="hero-links"><a href="{plan}">{linkPlaybook}</a></p>
 </header>
 <div class="wrap">
+<div class="gate" id="gate">
+  <h2>{gateTitle}</h2>
+  <p>{gateNote}</p>
+  <div class="gate-row">
+    <label>{nameLabel}<input id="pname" maxlength="30" autocomplete="name"></label>
+    <label>{phoneLabel}<input id="pphone" maxlength="20" inputmode="tel" autocomplete="tel"></label>
+    <button class="ghost primary" type="button" id="pstart">{start}</button>
+  </div>
+  <p class="gate-err" id="gerr" role="alert"></p>
+</div>
+<div class="who" id="who" style="display:none"></div>
 <div class="scorebar" id="scorebar">
   <span>{progress}: <b id="ptext">0 / 24</b></span>
   <div class="bar"><i id="pbar"></i></div>
@@ -740,13 +1090,17 @@ HTML_T = """<!doctype html>
 <main id="quiz"></main>
 <div class="verdict" id="verdict" aria-live="polite">
   <div class="vrow"><span class="pct">0%</span><h3 class="vmsg"></h3></div>
-  <p>{verdictNote}</p>
+  <p class="vnote">{verdictNote}</p>
 </div>
+<h2 class="sec" id="boardh"><span class="num">＋</span>{boardTitle}</h2>
+<div class="board" id="board"></div>
 </div>
 <footer><div class="wrap">
   <span>{footerLeft}</span><br>
   <span>{footerRight}</span>
+  <span style="float:right"><a href="{adminHref}">{adminLink}</a></span>
 </div></footer>
+<script>window.QA_API=new URLSearchParams(location.search).get('api')||'{apiBase}';</script>
 <script>window.QA={data};</script>
 <script>{js}</script>
 </body>
@@ -788,27 +1142,136 @@ def lang_links(cur):
         out.append(f'<a class="{"on" if l==cur else ""}" href="{href}">{LANG_LABEL[l]}</a>')
     return "".join(out)
 
+API_BASE = "https://family.cijyun.com"
+
+ADMIN_T = """<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>관리자 · Family Action Q&A</title>
+<style>
+:root{--paper:#f7f4ec;--paper2:#efeadd;--ink:#17160f;--ink2:#403d33;--ink3:#6c675a;--rule:#d9d2bf;--accent:#b23a12;--accent2:#1f5a4a;--card:#fbf9f2;--bad:#a02a1f}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-size:15px;line-height:1.6;word-break:keep-all}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 60px}
+h1{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-weight:600;font-size:28px;letter-spacing:-.02em;margin:0 0 4px}
+.sub{color:var(--ink3);font-size:13px;margin:0 0 18px}
+.card{border:1px solid var(--rule);background:var(--card);padding:14px 16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+label{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--ink3);letter-spacing:.05em}
+input{display:block;margin-top:3px;font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:2px;min-width:220px}
+button{font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:7px 12px;border:1px solid var(--rule);background:transparent;color:var(--ink2);cursor:pointer;border-radius:2px}
+button:hover{border-color:var(--accent);color:var(--accent)}
+button.danger{border-color:var(--bad);color:var(--bad)}
+.kpis{display:flex;gap:22px;flex-wrap:wrap;margin:0 0 14px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink3)}
+.kpis b{color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--rule);vertical-align:top}
+thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.05em;color:var(--ink3)}
+.tablewrap{overflow-x:auto}
+.msg{font-size:13px;color:var(--ink3);min-height:1.4em;margin:4px 0 10px}
+.msg.err{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>관리자 · Family Action Q&A</h1>
+<p class="sub">응답 기록 관리 — 목록/삭제/초기화/CSV 내보내기 · API: <code id="apibase"></code></p>
+<div class="card">
+  <div><label for="tok">관리자 토큰 (ADMIN TOKEN)</label><input id="tok" type="password" autocomplete="off"></div>
+  <button type="button" id="load">불러오기 (Load)</button>
+  <button type="button" id="csv">CSV 내보내기</button>
+  <button type="button" id="resetall" class="danger">전체 삭제 (Reset all)</button>
+</div>
+<p class="msg" id="msg"></p>
+<div class="kpis" id="kpis"></div>
+<div class="tablewrap"><table id="tbl"><thead><tr>
+  <th>ID</th><th>시각</th><th>이름</th><th>전화</th><th>언어</th><th>점수</th><th>답안</th><th></th>
+</tr></thead><tbody></tbody></table></div>
+</div>
+<script>
+(function(){
+  var API=new URLSearchParams(location.search).get('api')||__API_BASE__;
+  document.getElementById('apibase').textContent=API;
+  var tok=document.getElementById('tok'), msg=document.getElementById('msg'), tb=document.querySelector('#tbl tbody'), kpis=document.getElementById('kpis');
+  try{var s=sessionStorage.getItem('family-qa-admin-token'); if(s){tok.value=s;}}catch(e){}
+  function setMsg(t,err){ msg.textContent=t||''; msg.className='msg'+(err?' err':''); }
+  function hdr(){ return {'X-Admin-Token':tok.value.trim()}; }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  var last=[];
+  function load(){
+    if(!tok.value.trim()){ setMsg('토큰을 입력하세요.',true); return; }
+    setMsg('불러오는 중…');
+    fetch(API+'/api/admin/results',{headers:hdr()}).then(function(r){
+      if(r.status===401) throw new Error('토큰이 올바르지 않습니다 (401)');
+      if(r.status===503) throw new Error('서버에 관리자 토큰이 설정되지 않았습니다 (503)');
+      if(!r.ok) throw new Error('HTTP '+r.status);
+      return r.json();
+    }).then(function(d){
+      try{sessionStorage.setItem('family-qa-admin-token',tok.value.trim());}catch(e){}
+      last=d.rows||[];
+      var n=last.length, avg=n?Math.round(last.reduce(function(a,r){return a+r.score},0)/n*10)/10:0;
+      var perfect=last.filter(function(r){return r.score===r.total}).length;
+      kpis.innerHTML='<span>응답 <b>'+n+'</b></span><span>평균 <b>'+avg+'</b> / '+__TOTAL__+'</span><span>만점 <b>'+perfect+'</b></span><span>새로고침 시각 <b>'+new Date().toLocaleTimeString()+'</b></span>';
+      tb.innerHTML='';
+      last.forEach(function(r){
+        var tr=document.createElement('tr');
+        tr.innerHTML='<td>'+r.id+'</td><td>'+esc(String(r.created_at).replace('T',' ').slice(0,16))+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.lang)+'</td><td>'+r.score+'/'+r.total+'</td><td>'+esc((r.answers||[]).join(','))+'</td><td><button type="button" data-del="'+r.id+'" class="danger">삭제</button></td>';
+        tb.appendChild(tr);
+      });
+      setMsg('불러옴: '+n+'건');
+    }).catch(function(e){ setMsg('오류: '+e.message,true); });
+  }
+  document.getElementById('load').addEventListener('click',load);
+  tb.addEventListener('click',function(ev){
+    var b=ev.target.closest('button[data-del]'); if(!b) return;
+    if(!confirm('ID '+b.dataset.del+' 기록을 삭제할까요?')) return;
+    fetch(API+'/api/admin/results/'+b.dataset.del,{method:'DELETE',headers:hdr()}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(){ setMsg('삭제됨: '+b.dataset.del); load(); }).catch(function(e){ setMsg('삭제 오류: '+e.message,true); });
+  });
+  document.getElementById('resetall').addEventListener('click',function(){
+    if(!confirm('모든 응답 기록을 삭제합니다. 계속할까요?')) return;
+    if(!confirm('정말로 전체 삭제? 되돌릴 수 없습니다.')) return;
+    fetch(API+'/api/admin/reset',{method:'POST',headers:hdr()}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(d){ setMsg('전체 삭제됨: '+d.deleted+'건'); load(); }).catch(function(e){ setMsg('초기화 오류: '+e.message,true); });
+  });
+  document.getElementById('csv').addEventListener('click',function(){
+    if(!last.length){ setMsg('먼저 불러오세요.',true); return; }
+    var rows=[['id','created_at','name','phone','lang','score','total','answers']].concat(last.map(function(r){return [r.id,r.created_at,r.name,r.phone,r.lang,r.score,r.total,(r.answers||[]).join(' ')]}));
+    var csv=rows.map(function(r){return r.map(function(c){ var s=String(c==null?'':c); return /[",\\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')}).join('\\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'})); a.download='family-qa-results.csv'; a.click();
+  });
+})();
+</script>
+</body>
+</html>
+"""
+
 def build():
+    answer_key = {q["id"]: q["a"] for q in Q}
+    (OUT / "server").mkdir(parents=True, exist_ok=True)
+    (OUT / "server" / "answer_key.json").write_text(json.dumps(answer_key, ensure_ascii=False), encoding="utf-8")
     for lang in LANGS:
-        ui = UI[lang]
+        ui = dict(UI[lang]); ui.update(UI2[lang])
+        ui["hint"] = ui["hint"] + " · " + ui["gateNote"]
         data = {
             "lang": lang,
-            "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow")},
+            "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
+                                      "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
+                                      "maskedNote","submitted","submitFail","gateErr","noteCount","who","change")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
         }
         js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
-        # fix language link paths: root page uses ./ for ko and ./en/ etc.; subpages use ../ for ko and ../xx/
         links=[]
         for l in LANGS:
             if l==lang: href="./"
-            elif l=="ko": href="../" if lang!="ko" else "./"
+            elif l=="ko": href="../"
             else: href=f"../{l}/"
             links.append(f'<a class="{"on" if l==lang else ""}" href="{href}">{LANG_LABEL[l]}</a>')
         langs_html="".join(links)
         summary="".join(f"<li>{html.escape(x)}</li>" for x in ui["summary"])
         t = TITLES[lang]
+        admin_href = "admin/" if lang == "ko" else "../admin/"
         page = HTML_T.format(
             lang=lang, title=html.escape(t[0]), desc=html.escape(t[1]), css=CSS,
             kicker=html.escape(ui["kicker"]), kicker2=html.escape(ui["kicker"]),
@@ -819,12 +1282,24 @@ def build():
             progress=html.escape(ui["progress"]), reset=html.escape(ui["reset"]),
             hint=html.escape(ui["hint"]), verdictNote=html.escape(VERDICT_NOTE[lang]),
             footerLeft=html.escape(FOOT[lang][0]), footerRight=html.escape(FOOT[lang][1]),
+            gateTitle=html.escape(ui["gateTitle"]), gateNote=html.escape(ui["gateNote"]),
+            nameLabel=html.escape(ui["nameLabel"]), phoneLabel=html.escape(ui["phoneLabel"]),
+            start=html.escape(ui["start"]), boardTitle=html.escape(ui["boardTitle"]),
+            adminHref=admin_href, adminLink=html.escape(ui["adminLink"]),
+            apiBase=API_BASE,
             data=js_data, js=JS,
         )
         dest = OUT / ("index.html" if lang=="ko" else f"{lang}/index.html")
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text(page, encoding="utf-8")
         print(lang, len(page), dest)
+    # admin page (noindex)
+    admin_html = ADMIN_T.replace("__API_BASE__", json.dumps(API_BASE)).replace("__TOTAL__", str(len(Q)))
+    adest = OUT / "admin" / "index.html"
+    adest.parent.mkdir(parents=True, exist_ok=True)
+    adest.write_text(admin_html, encoding="utf-8")
+    print("admin", len(admin_html), adest)
+    print("answer_key:", len(answer_key), "questions ->", OUT / "server" / "answer_key.json")
 
 if __name__ == "__main__":
     build()

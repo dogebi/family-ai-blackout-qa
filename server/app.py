@@ -1,0 +1,269 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Family Action Q&A — results backend (FastAPI + SQLite).
+
+Public API (CORS *):
+  GET  /api/health
+  GET  /api/stats                  -> count, per-question correct rates, buckets, avg
+  GET  /api/leaderboard            -> best attempt per phone (masked), sorted by score
+  GET  /api/percentile?score=N     -> how many % of respondents this score beats
+  POST /api/result                 -> store one submission {lang,name,phone,answers[]}
+
+Admin API (header X-Admin-Token):
+  GET    /api/admin/results
+  DELETE /api/admin/results/{id}
+  POST   /api/admin/reset
+"""
+import json, os, re, sqlite3, pathlib
+from datetime import datetime, timedelta, timezone
+
+from fastapi import FastAPI, HTTPException, Request, Header, Query
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel
+
+HERE = pathlib.Path(__file__).resolve().parent
+DB_PATH = os.environ.get("FAMILY_QA_DB", str(pathlib.Path.home() / ".local/share/family-qa/results.db"))
+ADMIN_TOKEN = os.environ.get("FAMILY_QA_ADMIN_TOKEN", "").strip()
+ANSWER_KEY = json.loads((HERE / "answer_key.json").read_text(encoding="utf-8"))
+QIDS = list(ANSWER_KEY.keys())
+TOTAL = len(QIDS)
+LANGS = ("ko", "en", "zh", "ja")
+KST = timezone(timedelta(hours=9))
+
+os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
+app = FastAPI(title="family-qa")
+app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False,
+                   allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
+                   allow_headers=["*"])
+
+
+def db():
+    con = sqlite3.connect(DB_PATH, timeout=10)
+    con.row_factory = sqlite3.Row
+    return con
+
+
+def init_db():
+    con = db()
+    con.execute("""CREATE TABLE IF NOT EXISTS results(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        name TEXT NOT NULL,
+        phone TEXT NOT NULL,
+        lang TEXT NOT NULL,
+        answers TEXT NOT NULL,
+        score INTEGER NOT NULL,
+        total INTEGER NOT NULL,
+        created_at TEXT NOT NULL
+    )""")
+    con.execute("CREATE INDEX IF NOT EXISTS ix_results_phone ON results(phone)")
+    con.commit()
+    con.close()
+
+
+init_db()
+
+
+def mask_phone(p: str) -> str:
+    if len(p) <= 4:
+        return "****"
+    return p[:3] + "-****-" + p[-4:]
+
+
+def norm_phone(raw: str) -> str:
+    return re.sub(r"\D", "", raw or "")
+
+
+def now_kst() -> str:
+    return datetime.now(KST).isoformat(timespec="seconds")
+
+
+def best_rows(con):
+    """Best attempt per phone."""
+    rows = con.execute("""
+        SELECT r.* FROM results r
+        JOIN (SELECT phone, MAX(score) AS ms FROM results GROUP BY phone) b
+          ON r.phone = b.phone AND r.score = b.ms
+        GROUP BY r.phone
+        ORDER BY r.score DESC, r.id ASC
+    """).fetchall()
+    return rows
+
+
+def beat_stats(con, score: int):
+    rows = best_rows(con)
+    n = len(rows)
+    below = sum(1 for r in rows if r["score"] < score)
+    rank = 1 + below
+    if n <= 1:
+        beat = 0 if n == 1 else 0
+    else:
+        beat = round(100 * below / (n - 1))
+    return {"count": n, "rank": rank, "beat": beat}
+
+
+class ResultIn(BaseModel):
+    lang: str
+    name: str
+    phone: str
+    answers: list[int]
+
+
+@app.get("/api/health")
+def health():
+    con = db()
+    n = con.execute("SELECT COUNT(*) c FROM results").fetchone()["c"]
+    con.close()
+    return {"ok": True, "submissions": n, "questions": TOTAL}
+
+
+@app.post("/api/result")
+def post_result(body: ResultIn, request: Request):
+    lang = body.lang if body.lang in LANGS else "ko"
+    name = re.sub(r"\s+", " ", body.name or "").strip()[:30]
+    phone = norm_phone(body.phone)
+    if not name:
+        raise HTTPException(400, "name required")
+    if not (7 <= len(phone) <= 15):
+        raise HTTPException(400, "phone must be 7-15 digits")
+    if len(body.answers) != TOTAL:
+        raise HTTPException(400, f"answers must have {TOTAL} items")
+    answers = []
+    for a in body.answers:
+        try:
+            ai = int(a)
+        except Exception:
+            ai = -1
+        if ai < 0 or ai > 3:
+            ai = -1
+        answers.append(ai)
+    score = sum(1 for qid, ai in zip(QIDS, answers) if ai == ANSWER_KEY[qid])
+    con = db()
+    # collapse duplicates: same phone updates its latest record's name/lang, keeps best score
+    prev = con.execute("SELECT id, score FROM results WHERE phone=? ORDER BY score DESC, id ASC LIMIT 1", (phone,)).fetchone()
+    now = now_kst()
+    if prev is None:
+        cur = con.execute("INSERT INTO results(name,phone,lang,answers,score,total,created_at) VALUES(?,?,?,?,?,?,?)",
+                          (name, phone, lang, json.dumps(answers), score, TOTAL, now))
+        rid = cur.lastrowid
+    else:
+        if score >= prev["score"]:
+            con.execute("UPDATE results SET name=?, lang=?, answers=?, score=?, total=?, created_at=? WHERE id=?",
+                        (name, lang, json.dumps(answers), score, TOTAL, now, prev["id"]))
+            rid = prev["id"]
+        else:
+            # keep old best, just refresh spelling of name
+            con.execute("UPDATE results SET name=?, created_at=? WHERE id=?", (name, now, prev["id"]))
+            rid = prev["id"]
+    con.commit()
+    st = beat_stats(con, score)
+    con.close()
+    return {"id": rid, "score": score, "total": TOTAL, "pct": round(100 * score / TOTAL),
+            "rank": st["rank"], "count": st["count"], "beat": st["beat"]}
+
+
+@app.get("/api/stats")
+def stats():
+    con = db()
+    rows = con.execute("SELECT answers, score FROM results").fetchall()
+    per = []
+    for i, qid in enumerate(QIDS):
+        n = 0
+        ok = 0
+        for r in rows:
+            try:
+                ans = json.loads(r["answers"])
+            except Exception:
+                continue
+            if i < len(ans) and ans[i] != -1:
+                n += 1
+                if ans[i] == ANSWER_KEY[qid]:
+                    ok += 1
+        per.append({"id": qid, "n": n, "rate": round(100 * ok / n) if n else 0})
+    rows_b = best_rows(con)
+    buckets = [0, 0, 0, 0]  # [24], [20-23], [12-19], [0-11]
+    for r in rows_b:
+        s = r["score"]
+        if s >= 24:
+            buckets[0] += 1
+        elif s >= 20:
+            buckets[1] += 1
+        elif s >= 12:
+            buckets[2] += 1
+        else:
+            buckets[3] += 1
+    avg = round(sum(r["score"] for r in rows_b) / len(rows_b), 1) if rows_b else 0
+    con.close()
+    return {"count": len(rows_b), "submissions": len(rows), "perQuestion": per,
+            "buckets": buckets, "avg": avg, "total": TOTAL}
+
+
+@app.get("/api/percentile")
+def percentile(score: int = Query(0, ge=0, le=999)):
+    con = db()
+    st = beat_stats(con, score)
+    con.close()
+    return st
+
+
+@app.get("/api/leaderboard")
+def leaderboard():
+    con = db()
+    rows = best_rows(con)
+    out = []
+    for i, r in enumerate(rows):
+        greater = sum(1 for x in rows if x["score"] > r["score"])
+        out.append({
+            "rank": greater + 1,
+            "name": r["name"],
+            "phone": mask_phone(r["phone"]),
+            "lang": r["lang"],
+            "score": r["score"],
+            "total": r["total"],
+            "pct": round(100 * r["score"] / max(1, r["total"])),
+            "at": r["created_at"],
+        })
+    con.close()
+    return {"count": len(out), "rows": out}
+
+
+def check_admin(token: str, x_admin_token):
+    tok = (x_admin_token or token or "").strip()
+    if not ADMIN_TOKEN:
+        raise HTTPException(503, "admin token not configured")
+    if tok != ADMIN_TOKEN:
+        raise HTTPException(401, "bad admin token")
+
+
+@app.get("/api/admin/results")
+def admin_results(token: str = "", x_admin_token: str = Header(default="")):
+    check_admin(token, x_admin_token)
+    con = db()
+    rows = con.execute("SELECT * FROM results ORDER BY score DESC, id ASC").fetchall()
+    con.close()
+    return {"count": len(rows), "rows": [{
+        "id": r["id"], "name": r["name"], "phone": r["phone"], "lang": r["lang"],
+        "score": r["score"], "total": r["total"], "created_at": r["created_at"],
+        "answers": json.loads(r["answers"]),
+    } for r in rows]}
+
+
+@app.delete("/api/admin/results/{rid}")
+def admin_delete(rid: int, token: str = "", x_admin_token: str = Header(default="")):
+    check_admin(token, x_admin_token)
+    con = db()
+    cur = con.execute("DELETE FROM results WHERE id=?", (rid,))
+    con.commit()
+    con.close()
+    if cur.rowcount == 0:
+        raise HTTPException(404, "not found")
+    return {"ok": True, "deleted": rid}
+
+
+@app.post("/api/admin/reset")
+def admin_reset(token: str = "", x_admin_token: str = Header(default="")):
+    check_admin(token, x_admin_token)
+    con = db()
+    n = con.execute("DELETE FROM results").rowcount
+    con.commit()
+    con.close()
+    return {"ok": True, "deleted": n}
