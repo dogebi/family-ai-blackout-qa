@@ -650,7 +650,8 @@ JS = r"""
     var ok=cur===q.a;
     d.querySelectorAll('.opt').forEach(function(b){
       var ix=parseInt(b.dataset.ix,10);
-      b.disabled=true;
+      b.disabled=false;
+      b.classList.remove('correct','wrong');
       b.setAttribute('aria-pressed', ix===cur?'true':'false');
       if(ix===q.a) b.classList.add('correct');
       if(ix===cur && !ok) b.classList.add('wrong');
@@ -847,10 +848,10 @@ JS = r"""
 
   function answer(q, btn){
     if(!profile){ var g=document.getElementById('gate'); if(g)g.scrollIntoView({behavior:'smooth',block:'center'}); setGateErr(D.ui.gateErr); return; }
-    if(st[q.id]!==undefined) return;
     var ix=parseInt(btn.dataset.ix,10);
+    if(st[q.id]===ix) return;
     st[q.id]=ix; save(st);
-    paintQ(q);
+    paintQ(q, true);
     paintScore();
     if(ix===q.a) hintFor(q);
     maybeSubmit();
@@ -890,7 +891,8 @@ JS = r"""
     var ok=cur===q.a;
     d.querySelectorAll('.opt').forEach(function(b){
       var ix=parseInt(b.dataset.ix,10);
-      b.disabled=true;
+      b.disabled=false;
+      b.classList.remove('correct','wrong');
       b.setAttribute('aria-pressed', ix===cur?'true':'false');
       if(ix===q.a) b.classList.add('correct');
       if(ix===cur && !ok) b.classList.add('wrong');
@@ -938,7 +940,7 @@ JS = r"""
       if(who){who.style.display='block'; who.innerHTML='<span>'+esc(D.ui.who)+': <b>'+esc(profile.name)+'</b> · '+esc(maskPhone(profile.phone))+'</span><button type="button" id="chg">'+esc(D.ui.change)+'</button>';}
       var chg=document.getElementById('chg');
       if(chg)chg.addEventListener('click',function(){ try{localStorage.removeItem(PKEY)}catch(e){} profile=null; if(pname)pname.value=''; if(pphone)pphone.value=''; applyProfile(); });
-      opts.forEach(function(b){ if(!b.closest('.q')||!st[b.closest('.q').dataset.qid]) b.disabled=false; });
+      opts.forEach(function(b){ b.disabled=false; });
     } else {
       if(gate)gate.style.display='block';
       if(who)who.style.display='none';
@@ -1186,11 +1188,17 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 <div class="wrap">
 <h1>관리자 · Family Action Q&A</h1>
 <p class="sub">응답 기록 관리 — 목록/삭제/초기화/CSV 내보내기 · API: <code id="apibase"></code></p>
-<div class="card">
-  <div><label for="tok">관리자 토큰 (ADMIN TOKEN)</label><input id="tok" type="password" autocomplete="off"></div>
+<div class="card" id="login">
+  <div><label for="aid">관리자 ID</label><input id="aid" autocomplete="username"></div>
+  <div><label for="apw">비밀번호</label><input id="apw" type="password" autocomplete="current-password"></div>
+  <button type="button" id="loginBtn">로그인 (Log in)</button>
+</div>
+<div class="card" id="toolbar" style="display:none">
+  <span id="whoami" class="whoami"></span>
   <button type="button" id="load">불러오기 (Load)</button>
   <button type="button" id="csv">CSV 내보내기</button>
   <button type="button" id="resetall" class="danger">전체 삭제 (Reset all)</button>
+  <button type="button" id="logout">로그아웃</button>
 </div>
 <p class="msg" id="msg"></p>
 <div class="kpis" id="kpis"></div>
@@ -1202,22 +1210,24 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 (function(){
   var API=new URLSearchParams(location.search).get('api')||__API_BASE__;
   document.getElementById('apibase').textContent=API;
-  var tok=document.getElementById('tok'), msg=document.getElementById('msg'), tb=document.querySelector('#tbl tbody'), kpis=document.getElementById('kpis');
-  try{var s=sessionStorage.getItem('family-qa-admin-token'); if(s){tok.value=s;}}catch(e){}
+  var msg=document.getElementById('msg'), tb=document.querySelector('#tbl tbody'), kpis=document.getElementById('kpis');
+  var aid=document.getElementById('aid'), apw=document.getElementById('apw');
+  var loginBox=document.getElementById('login'), toolbar=document.getElementById('toolbar'), whoami=document.getElementById('whoami');
+  var session='';
+  try{session=sessionStorage.getItem('family-qa-admin-session')||'';}catch(e){}
   function setMsg(t,err){ msg.textContent=t||''; msg.className='msg'+(err?' err':''); }
-  function hdr(){ return {'X-Admin-Token':tok.value.trim()}; }
+  function hdr(){ return {'X-Admin-Token':session}; }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
   var last=[];
+  function showLogged(v){ loginBox.style.display=v?'none':'flex'; toolbar.style.display=v?'flex':'none'; }
   function load(){
-    if(!tok.value.trim()){ setMsg('토큰을 입력하세요.',true); return; }
+    if(!session){ showLogged(false); setMsg('로그인이 필요합니다.',true); return; }
     setMsg('불러오는 중…');
     fetch(API+'/api/admin/results',{headers:hdr()}).then(function(r){
-      if(r.status===401) throw new Error('토큰이 올바르지 않습니다 (401)');
-      if(r.status===503) throw new Error('서버에 관리자 토큰이 설정되지 않았습니다 (503)');
+      if(r.status===401) throw new Error('로그인이 만료되었습니다. 다시 로그인하세요.');
       if(!r.ok) throw new Error('HTTP '+r.status);
       return r.json();
     }).then(function(d){
-      try{sessionStorage.setItem('family-qa-admin-token',tok.value.trim());}catch(e){}
       last=d.rows||[];
       var n=last.length, avg=n?Math.round(last.reduce(function(a,r){return a+r.score},0)/n*10)/10:0;
       var perfect=last.filter(function(r){return r.score===r.total}).length;
@@ -1229,9 +1239,41 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
         tb.appendChild(tr);
       });
       setMsg('불러옴: '+n+'건');
-    }).catch(function(e){ setMsg('오류: '+e.message,true); });
+    }).catch(function(e){
+      if(/만료/.test(e.message)){ session=''; try{sessionStorage.removeItem('family-qa-admin-session')}catch(x){} showLogged(false); }
+      setMsg('오류: '+e.message,true);
+    });
   }
+  function doLogin(){
+    var id=(aid.value||'').trim(), pw=apw.value||'';
+    if(!id||!pw){ setMsg('ID와 비밀번호를 입력하세요.',true); return; }
+    setMsg('로그인 중…');
+    fetch(API+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,password:pw})})
+      .then(function(r){
+        if(r.status===401) throw new Error('ID 또는 비밀번호가 올바르지 않습니다.');
+        if(r.status===503) throw new Error('서버에 관리자 비밀번호가 설정되지 않았습니다.');
+        if(!r.ok) throw new Error('HTTP '+r.status);
+        return r.json();
+      })
+      .then(function(d){
+        session=d.token; try{sessionStorage.setItem('family-qa-admin-session',session)}catch(e){}
+        apw.value='';
+        whoami.textContent='로그인: '+d.id;
+        showLogged(true);
+        setMsg('로그인 성공');
+        load();
+      })
+      .catch(function(e){ setMsg('로그인 오류: '+e.message,true); });
+  }
+  document.getElementById('loginBtn').addEventListener('click',doLogin);
+  apw.addEventListener('keydown',function(ev){ if(ev.key==='Enter') doLogin(); });
+  aid.addEventListener('keydown',function(ev){ if(ev.key==='Enter') apw.focus(); });
   document.getElementById('load').addEventListener('click',load);
+  document.getElementById('logout').addEventListener('click',function(){
+    if(session){ fetch(API+'/api/admin/logout',{method:'POST',headers:hdr()}).catch(function(){}); }
+    session=''; try{sessionStorage.removeItem('family-qa-admin-session')}catch(e){}
+    last=[]; tb.innerHTML=''; kpis.innerHTML=''; showLogged(false); setMsg('로그아웃되었습니다.');
+  });
   tb.addEventListener('click',function(ev){
     var b=ev.target.closest('button[data-del]'); if(!b) return;
     if(!confirm('ID '+b.dataset.del+' 기록을 삭제할까요?')) return;
@@ -1245,9 +1287,10 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
   document.getElementById('csv').addEventListener('click',function(){
     if(!last.length){ setMsg('먼저 불러오세요.',true); return; }
     var rows=[['id','created_at','name','phone','lang','score','total','answers']].concat(last.map(function(r){return [r.id,r.created_at,r.name,r.phone,r.lang,r.score,r.total,(r.answers||[]).join(' ')]}));
-    var csv=rows.map(function(r){return r.map(function(c){ var s=String(c==null?'':c); return /[",\\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')}).join('\\n');
-    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\\ufeff'+csv],{type:'text/csv;charset=utf-8'})); a.download='family-qa-results.csv'; a.click();
+    var csv=rows.map(function(r){return r.map(function(c){ var s=String(c==null?'':c); return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s; }).join(',')}).join('\n');
+    var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'})); a.download='family-qa-results.csv'; a.click();
   });
+  if(session){ showLogged(true); whoami.textContent='세션 유지 중'; load(); } else showLogged(false);
 })();
 </script>
 </body>

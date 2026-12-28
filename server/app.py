@@ -14,7 +14,7 @@ Admin API (header X-Admin-Token):
   DELETE /api/admin/results/{id}
   POST   /api/admin/reset
 """
-import json, os, re, sqlite3, pathlib
+import hashlib, hmac, json, os, re, secrets, sqlite3, pathlib, time
 from datetime import datetime, timedelta, timezone
 
 from fastapi import FastAPI, HTTPException, Request, Header, Query
@@ -24,6 +24,10 @@ from pydantic import BaseModel
 HERE = pathlib.Path(__file__).resolve().parent
 DB_PATH = os.environ.get("FAMILY_QA_DB", str(pathlib.Path.home() / ".local/share/family-qa/results.db"))
 ADMIN_TOKEN = os.environ.get("FAMILY_QA_ADMIN_TOKEN", "").strip()
+ADMIN_ID = os.environ.get("FAMILY_QA_ADMIN_ID", "admin").strip()
+ADMIN_PASSWORD = os.environ.get("FAMILY_QA_ADMIN_PASSWORD", "")
+SESSIONS = {}  # token -> expiry epoch
+SESSION_TTL = 12 * 3600
 ANSWER_KEY = json.loads((HERE / "answer_key.json").read_text(encoding="utf-8"))
 QIDS = list(ANSWER_KEY.keys())
 TOTAL = len(QIDS)
@@ -78,15 +82,8 @@ def now_kst() -> str:
 
 
 def best_rows(con):
-    """Best attempt per phone."""
-    rows = con.execute("""
-        SELECT r.* FROM results r
-        JOIN (SELECT phone, MAX(score) AS ms FROM results GROUP BY phone) b
-          ON r.phone = b.phone AND r.score = b.ms
-        GROUP BY r.phone
-        ORDER BY r.score DESC, r.id ASC
-    """).fetchall()
-    return rows
+    """One row per phone (submissions are upserted by phone)."""
+    return con.execute("SELECT * FROM results ORDER BY score DESC, id ASC").fetchall()
 
 
 def beat_stats(con, score: int):
@@ -136,22 +133,16 @@ def post_result(body: ResultIn, request: Request):
         answers.append(ai)
     score = sum(1 for qid, ai in zip(QIDS, answers) if ai == ANSWER_KEY[qid])
     con = db()
-    # collapse duplicates: same phone updates its latest record's name/lang, keeps best score
-    prev = con.execute("SELECT id, score FROM results WHERE phone=? ORDER BY score DESC, id ASC LIMIT 1", (phone,)).fetchone()
+    prev = con.execute("SELECT id FROM results WHERE phone=? ORDER BY id ASC LIMIT 1", (phone,)).fetchone()
     now = now_kst()
     if prev is None:
         cur = con.execute("INSERT INTO results(name,phone,lang,answers,score,total,created_at) VALUES(?,?,?,?,?,?,?)",
                           (name, phone, lang, json.dumps(answers), score, TOTAL, now))
         rid = cur.lastrowid
     else:
-        if score >= prev["score"]:
-            con.execute("UPDATE results SET name=?, lang=?, answers=?, score=?, total=?, created_at=? WHERE id=?",
-                        (name, lang, json.dumps(answers), score, TOTAL, now, prev["id"]))
-            rid = prev["id"]
-        else:
-            # keep old best, just refresh spelling of name
-            con.execute("UPDATE results SET name=?, created_at=? WHERE id=?", (name, now, prev["id"]))
-            rid = prev["id"]
+        con.execute("UPDATE results SET name=?, lang=?, answers=?, score=?, total=?, created_at=? WHERE id=?",
+                    (name, lang, json.dumps(answers), score, TOTAL, now, prev["id"]))
+        rid = prev["id"]
     con.commit()
     st = beat_stats(con, score)
     con.close()
@@ -226,10 +217,40 @@ def leaderboard():
 
 def check_admin(token: str, x_admin_token):
     tok = (x_admin_token or token or "").strip()
-    if not ADMIN_TOKEN:
-        raise HTTPException(503, "admin token not configured")
-    if tok != ADMIN_TOKEN:
-        raise HTTPException(401, "bad admin token")
+    if not tok:
+        raise HTTPException(401, "login required")
+    if ADMIN_TOKEN and hmac.compare_digest(tok, ADMIN_TOKEN):
+        return
+    exp = SESSIONS.get(tok)
+    if exp and exp > time.time():
+        return
+    if exp:
+        SESSIONS.pop(tok, None)
+    raise HTTPException(401, "session expired or invalid — log in again")
+
+
+class LoginIn(BaseModel):
+    id: str
+    password: str
+
+
+@app.post("/api/admin/login")
+def admin_login(body: LoginIn):
+    if not ADMIN_PASSWORD:
+        raise HTTPException(503, "admin password not configured")
+    ok_id = hmac.compare_digest(body.id.strip(), ADMIN_ID)
+    ok_pw = hmac.compare_digest(body.password, ADMIN_PASSWORD)
+    if not (ok_id and ok_pw):
+        raise HTTPException(401, "wrong id or password")
+    tok = secrets.token_urlsafe(32)
+    SESSIONS[tok] = time.time() + SESSION_TTL
+    return {"ok": True, "token": tok, "id": ADMIN_ID, "expires_in": SESSION_TTL}
+
+
+@app.post("/api/admin/logout")
+def admin_logout(x_admin_token: str = Header(default="")):
+    SESSIONS.pop((x_admin_token or "").strip(), None)
+    return {"ok": True}
 
 
 @app.get("/api/admin/results")
