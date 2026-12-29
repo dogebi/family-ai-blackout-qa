@@ -74,6 +74,9 @@ def init_db():
     cols = [r["name"] for r in con.execute("PRAGMA table_info(results)")]
     if "group_code" not in cols:
         con.execute("ALTER TABLE results ADD COLUMN group_code TEXT NOT NULL DEFAULT ''")
+    if "first_score" not in cols:
+        con.execute("ALTER TABLE results ADD COLUMN first_score INTEGER NOT NULL DEFAULT 0")
+        con.execute("UPDATE results SET first_score=score WHERE first_score=0")
     con.commit()
     con.close()
 
@@ -155,17 +158,22 @@ def post_result(body: ResultIn, request: Request):
     con = db()
     now = now_kst()
     grp = clean_group(getattr(body, "group", "") or "")
-    con.execute("""INSERT INTO results(name,phone,lang,answers,score,total,created_at,group_code) VALUES(?,?,?,?,?,?,?,?)
+    con.execute("""INSERT INTO results(name,phone,lang,answers,score,total,created_at,group_code,first_score) VALUES(?,?,?,?,?,?,?,?,?)
                    ON CONFLICT(phone) DO UPDATE SET name=excluded.name, lang=excluded.lang, answers=excluded.answers,
                      score=excluded.score, total=excluded.total, created_at=excluded.created_at,
                      group_code=CASE WHEN excluded.group_code<>'' THEN excluded.group_code ELSE results.group_code END""",
-                (name, phone, lang, json.dumps(answers), score, TOTAL, now, grp))
+                (name, phone, lang, json.dumps(answers), score, TOTAL, now, grp, score))
     rid = con.execute("SELECT id FROM results WHERE phone=?", (phone,)).fetchone()["id"]
     con.commit()
     st = beat_stats(con, score)
     con.close()
+    fs = con_first = None
+    con2 = db()
+    row = con2.execute("SELECT first_score FROM results WHERE id=?", (rid,)).fetchone()
+    fs = row["first_score"] if row else score
+    con2.close()
     return {"id": rid, "score": score, "total": TOTAL, "pct": round(100 * score / TOTAL),
-            "rank": st["rank"], "count": st["count"], "beat": st["beat"]}
+            "rank": st["rank"], "count": st["count"], "beat": st["beat"], "first_score": fs}
 
 
 @app.get("/api/stats")
@@ -303,6 +311,7 @@ def admin_results(token: str = "", x_admin_token: str = Header(default="")):
         "id": r["id"], "name": r["name"], "phone": r["phone"], "lang": r["lang"],
         "score": r["score"], "total": r["total"], "created_at": r["created_at"],
         "group": r["group_code"] if "group_code" in r.keys() else "",
+        "first_score": r["first_score"] if "first_score" in r.keys() else None,
         "answers": json.loads(r["answers"]),
     } for r in rows]}
 

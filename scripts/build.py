@@ -702,6 +702,12 @@ JS = r"""
 
 UI2 = {
     "ko": {
+        "comboLine": "합계: 행동 점검 {a}/24 + 지침서 준비 점검 {b}/24 = {c}/{m} ({p}%)",
+        "comboMissing": "지침서 09절 준비 점검을 먼저 완료하면 합산 판정이 나옵니다.", "comboLink": "지침서 열기 →",
+        "worksheetLabel": "인쇄용 문제지", "quickLabel": "핵심 요약 (4개 언어)",
+        "shareCard": "결과 카드 저장", "distTitle": "점수 분포",
+        "distAvg": "평균 {a} / {t} · 응답자 {n}명", "distLbl": "만전 24|양호 20–23|부분 12–19|미흡 0–11",
+        "growth": "첫 기록 {f}점 → 지금 {s}점",
         "groupLabel": "가족 코드 (선택)", "groupNote": "가족 코드 {g} 순위표만 표시 중",
         "groupSwitchAll": "전체 순위표", "groupSwitchMine": "내 그룹만",
         "consent": "입력한 이름·전화번호는 기록 저장과 공개 순위표 표시에만 쓰입니다. 삭제를 원하면 관리자에게 알려 주세요.",
@@ -725,6 +731,12 @@ UI2 = {
         "noteCount": "응답자 {n}명"
     },
     "en": {
+        "comboLine": "Combined: action quiz {a}/24 + playbook readiness {b}/24 = {c}/{m} ({p}%)",
+        "comboMissing": "Complete the playbook section 09 readiness check first to see the combined verdict.", "comboLink": "Open the playbook →",
+        "worksheetLabel": "Printable worksheet", "quickLabel": "Quick reference (4 languages)",
+        "shareCard": "Save result card", "distTitle": "Score distribution",
+        "distAvg": "Average {a} / {t} · {n} respondents", "distLbl": "Perfect 24|Good 20–23|Partial 12–19|Low 0–11",
+        "growth": "First record {f} → now {s}",
         "groupLabel": "Family code (optional)", "groupNote": "Showing the leaderboard for family code {g}",
         "groupSwitchAll": "Global board", "groupSwitchMine": "My group only",
         "consent": "Your name and phone number are used only to store your result and show the public leaderboard. Ask an admin if you want them deleted.",
@@ -748,6 +760,12 @@ UI2 = {
         "noteCount": "{n} respondents"
     },
     "zh": {
+        "comboLine": "合计：行动检验 {a}/24 + 指南准备自检 {b}/24 = {c}/{m}（{p}%）",
+        "comboMissing": "先完成指南第09节准备自检，即可看到合计判定。", "comboLink": "打开指南 →",
+        "worksheetLabel": "打印用试卷", "quickLabel": "核心摘要（四种语言）",
+        "shareCard": "保存成绩卡片", "distTitle": "分数分布",
+        "distAvg": "平均 {a} / {t} · 共 {n} 人", "distLbl": "满分 24|良好 20–23|部分 12–19|不足 0–11",
+        "growth": "首次记录 {f} 分 → 现在 {s} 分",
         "groupLabel": "家庭代码（可选）", "groupNote": "仅显示家庭代码 {g} 的排行榜",
         "groupSwitchAll": "全部排行榜", "groupSwitchMine": "只看我的组",
         "consent": "填写的姓名和电话号码仅用于保存答题记录和公开展示排行榜。如需删除，请联系管理员。",
@@ -771,6 +789,12 @@ UI2 = {
         "noteCount": "{n} 位答题者"
     },
     "ja": {
+        "comboLine": "合計：行動点検 {a}/24 + 指針準備点検 {b}/24 = {c}/{m}（{p}%）",
+        "comboMissing": "指針09節の準備点検を先に完了すると合計判定が出ます。", "comboLink": "指針を開く →",
+        "worksheetLabel": "印刷用問題用紙", "quickLabel": "要点まとめ（4言語）",
+        "shareCard": "結果カードを保存", "distTitle": "得点分布",
+        "distAvg": "平均 {a} / {t} · 回答者 {n}人", "distLbl": "満点 24|良好 20–23|一部 12–19|不十分 0–11",
+        "growth": "初回記録 {f}点 → 現在 {s}点",
         "groupLabel": "家族コード（任意）", "groupNote": "家族コード {g} の順位表のみ表示中",
         "groupSwitchAll": "全体の順位表", "groupSwitchMine": "自分のグループのみ",
         "consent": "入力した名前と電話番号は、記録の保存と公開順位表の表示にのみ使います。削除を希望する場合は管理者にご連絡ください。",
@@ -818,6 +842,13 @@ table.lbtable thead th{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mo
 table.lbtable tr.me td{color:var(--ink);font-weight:600}
 .note-small{font-size:12.5px;color:var(--ink3);margin:6px 0 0}
 body.wrongonly .q.ok{display:none}
+
+.distbox{display:flex;gap:14px;align-items:flex-end;border:1px solid var(--rule);background:var(--card);padding:16px 16px 12px;font-size:12.5px}
+.distcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.distbar{width:100%;max-width:70px;background:var(--accent);min-height:2px}
+.distnum{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ink2)}
+.distlbl{color:var(--ink3);font-size:11.5px;text-align:center;line-height:1.3}
+.distnote{font-size:12.5px;color:var(--ink3);margin:8px 0 0}
 .ratebox{display:flex;flex-direction:column;gap:9px;border:1px solid var(--rule);background:var(--card);padding:14px 16px}
 .raterow{display:grid;grid-template-columns:1fr 160px 42px;gap:10px;align-items:center;font-size:13px;color:var(--ink2)}
 .raterow .rq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -964,6 +995,17 @@ JS = r"""
       v.querySelector('.pct').textContent=pct+'%';
       v.querySelector('.vmsg').textContent=right+' / '+D.questions.length+' · '+msg;
       v.querySelector('.vnote').textContent=D.verdictNote;
+      var cb=document.getElementById('combo');
+      if(cb){
+        var ps=null;
+        try{ var raw=localStorage.getItem('family-plan.v2'); if(raw){ var o=JSON.parse(raw); var n=0,sum=0; for(var k in o){ if(/^q\d+$/.test(k)){ n++; var oi=parseInt(o[k],10); if(oi>=0&&oi<=2) sum+=2-oi; } } ps={n:n,score:sum}; } }catch(e){}
+        if(ps&&ps.n>=12){
+          var tot45=right+ps.score, mx45=24+24, p45=Math.round(tot45/mx45*100);
+          cb.textContent=D.ui.comboLine.replace('{a}',right).replace('{b}',ps.score).replace('{c}',tot45).replace('{m}',mx45).replace('{p}',p45);
+        } else {
+          cb.innerHTML=esc(D.ui.comboMissing)+' <a href="https://dogebi.github.io/family-ai-blackout-plan/#s9">'+esc(D.ui.comboLink)+'</a>';
+        }
+      }
     } else v.classList.remove('show');
   }
 
@@ -1002,6 +1044,59 @@ JS = r"""
     box.innerHTML=t+'</div>';
   }
 
+  function renderDist(){
+    var box=document.getElementById('dist'); if(!box) return;
+    var b=(stats&&stats.buckets)||[]; var n=(stats&&stats.count)||0;
+    if(!n){ box.innerHTML='<p class="note-small">'+esc(D.ui.ratesEmpty)+'</p>'; return; }
+    var labels=D.ui.distLbl.split('|'); var mx=Math.max.apply(null,b.concat([1]));
+    var t='<div><div class="distbox">';
+    for(var k=0;k<4;k++){
+      var h=Math.max(2,Math.round((b[k]||0)/mx*120));
+      t+='<div class="distcol"><span class="distnum">'+(b[k]||0)+'</span><span class="distbar" style="height:'+h+'px"></span><span class="distlbl">'+esc(labels[k]||'')+'</span></div>';
+    }
+    t+='</div><p class="distnote">'+esc(D.ui.distAvg.replace('{a}',stats.avg).replace('{t}',stats.total).replace('{n}',n))+'</p></div>';
+    box.innerHTML=t;
+  }
+  function drawCard(){
+    var c=document.createElement('canvas'); c.width=900; c.height=560;
+    var x=c.getContext('2d');
+    x.fillStyle='#f7f4ec'; x.fillRect(0,0,900,560);
+    x.strokeStyle='#d9d2bf'; x.lineWidth=2; x.strokeRect(28,28,844,504);
+    x.fillStyle='#17160f'; x.font='600 26px Georgia, "Nanum Myeongjo", serif';
+    x.fillText(document.title.replace(/^\uD83D\uDC34\s*/,''), 60, 92);
+    var pct=document.querySelector('#verdict .pct').textContent||'0%';
+    x.fillStyle='#b23a12'; x.font='700 150px Georgia, "Nanum Myeongjo", serif';
+    x.fillText(pct, 56, 260);
+    var vmsg=document.querySelector('#verdict .vmsg').textContent||'';
+    x.fillStyle='#17160f'; x.font='500 30px -apple-system, "Segoe UI", sans-serif';
+    x.fillText(vmsg, 380, 200);
+    var sub=(document.querySelector('#verdict .verdict-sub')||{}).textContent||'';
+    x.fillStyle='#403d33'; x.font='22px -apple-system, "Segoe UI", sans-serif';
+    wrapText(x, sub, 380, 246, 460, 30);
+    if(profile){
+      x.fillStyle='#6c675a'; x.font='24px -apple-system, "Segoe UI", sans-serif';
+      x.fillText(profile.name + ' · ' + maskPhone(profile.phone) + (profile.group?(' · ['+profile.group+']'):''), 60, 420);
+    }
+    x.fillStyle='#6c675a'; x.font='20px ui-monospace, Menlo, Consolas, monospace';
+    x.fillText('dogebi.github.io/family-ai-blackout-qa', 60, 480);
+    x.fillStyle='#b23a12'; x.fillRect(60, 440, 120, 4);
+    c.toBlob(function(blob){
+      var a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='family-qa-result.png'; a.click();
+    });
+  }
+  function wrapText(ctx, text, x0, y0, maxW, lh){
+    var words=String(text).split(' ');
+    var line='';
+    for(var i=0;i<words.length;i++){
+      var test=line?line+' '+words[i]:words[i];
+      if(ctx.measureText(test).width>maxW && line){ ctx.fillText(line, x0, y0); line=words[i]; y0+=lh; }
+      else line=test;
+    }
+    if(line) ctx.fillText(line, x0, y0);
+  }
+  var sbtn=document.getElementById('sharebtn');
+  if(sbtn) sbtn.addEventListener('click', drawCard);
+
   /* ---- profile gate ---- */
   function setGateErr(t){ var e=document.getElementById('gerr'); if(e)e.textContent=t||''; }
   function applyProfile(){
@@ -1039,7 +1134,9 @@ JS = r"""
     return p;
   }
   function showResultMsg(res){
-    verdictSub().textContent = res.count>1 ? D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat) : D.ui.submittedFirst;
+    var msg = res.count>1 ? D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat) : D.ui.submittedFirst;
+    if(res.first_score!==undefined && res.first_score!==null && res.first_score!==res.score){ msg += ' · ' + D.ui.growth.replace('{f}',res.first_score).replace('{s}',res.score); }
+    verdictSub().textContent = msg;
   }
   function postResult(pl){
     return fetch(API+'/api/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:pl.lang,name:pl.name,phone:pl.phone,answers:pl.answers,group:pl.group||''})})
@@ -1086,7 +1183,7 @@ JS = r"""
     if(!API) return;
     var g=(profile&&profile.group&&grpMode)?profile.group:'';
     fetch(API+'/api/leaderboard'+(g?'?group='+encodeURIComponent(g):'')).then(function(r){return r.json()}).then(renderBoard).catch(function(){});
-    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); }).catch(function(){});
+    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); renderDist(); }).catch(function(){});
   }
 
   function renderBoard(d){
@@ -1135,15 +1232,15 @@ JS = r"""
       var fb=d.querySelector('.fb'); fb.className='fb'; fb.innerHTML='';
     });
     var v=document.getElementById('verdict'); var sub=v.querySelector('.verdict-sub'); if(sub)sub.remove();
-    paintScore(); applyProfile(); renderRates();
+    paintScore(); applyProfile(); renderRates(); renderDist();
     window.scrollTo({top:0,behavior:'auto'});
   });
 
   /* boot */
   D.questions.forEach(function(q){ if(st[q.id]!==undefined) paintQ(q); });
-  paintScore(); applyProfile(); renderRates();
+  paintScore(); applyProfile(); renderRates(); renderDist();
   if(API){
-    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); }).catch(function(){});
+    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); renderDist(); }).catch(function(){});
     reloadBoard();
     flushPending();
     maybeSubmit();
@@ -1216,7 +1313,11 @@ HTML_T = """<!doctype html>
 <div class="verdict" id="verdict" aria-live="polite">
   <div class="vrow"><span class="pct">0%</span><h3 class="vmsg"></h3></div>
   <p class="vnote">{verdictNote}</p>
+  <p class="combo" id="combo" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink2);margin:8px 0 0"></p>
+  <p style="margin:10px 0 0"><button class="ghost" type="button" id="sharebtn">{shareCard}</button></p>
 </div>
+<h2 class="sec" id="disth"><span class="num">▦</span>{distTitle}</h2>
+<div class="board" id="dist"></div>
 <h2 class="sec" id="rateh"><span class="num">％</span>{ratesTitle}</h2>
 <div class="board" id="rates"></div>
 <h2 class="sec" id="boardh"><span class="num">＋</span>{boardTitle}</h2>
@@ -1226,7 +1327,7 @@ HTML_T = """<!doctype html>
 <footer><div class="wrap">
   <span>{footerLeft}</span><br>
   <span>{footerRight}</span>
-  <span style="float:right"><a href="{adminHref}">{adminLink}</a></span>
+  <span style="float:right"><a href="{wsHref}">{worksheetLabel}</a> · <a href="{quickHref}">{quickLabel}</a> · <a href="{adminHref}">{adminLink}</a></span>
 </div></footer>
 <script>window.QA_SW="{swHref}";</script>
 <script>window.QA_API=new URLSearchParams(location.search).get('api')||'{apiBase}';</script>
@@ -1439,8 +1540,8 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 AUTOLANG = """<script>(function(){try{var pref=localStorage.getItem('family-qa.lang');if(pref)return;var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().slice(0,2);if(nav==='en'||nav==='zh'||nav==='ja'){localStorage.setItem('family-qa.lang',nav);location.replace(nav+'/'+location.search);}}catch(e){}})();</script>"""
 
 SW_JS = """/* family-qa service worker */
-const CACHE='family-qa-v2';
-const ASSETS=['./','./en/','./zh/','./ja/','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='family-qa-v3';
+const ASSETS=['./','./en/','./zh/','./ja/','./worksheet.html','./en/worksheet.html','./zh/worksheet.html','./ja/worksheet.html','./quick.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){
@@ -1502,6 +1603,154 @@ def write_pwa():
     print("pwa: manifest + sw")
 
 
+WS_UI = {
+    "ko": {"name": "이름", "date": "날짜", "instr": "지침서를 보지 않고 24문항을 풀고, 뒤의 정답·해설로 채점한다. 문항당 1점, 만점 24점.", "keyTitle": "정답과 해설", "answer": "정답", "print": "인쇄", "back": "← 퀴즈로", "sheet": "인쇄용 문제지"},
+    "en": {"name": "Name", "date": "Date", "instr": "Answer the 24 questions without the playbook, then grade with the answer key at the end. One point per question, 24 max.", "keyTitle": "Answer key", "answer": "Answer", "print": "Print", "back": "← Back to quiz", "sheet": "Printable worksheet"},
+    "zh": {"name": "姓名", "date": "日期", "instr": "不看指南完成 24 题，再用后面的答案与解析评分。每题 1 分，满分 24 分。", "keyTitle": "答案与解析", "answer": "答案", "print": "打印", "back": "← 返回测验", "sheet": "打印用试卷"},
+    "ja": {"name": "名前", "date": "日付", "instr": "指針を見ずに24問を解き、末尾の解答・解説で採点する。1問1点、満点24点。", "keyTitle": "解答と解説", "answer": "正解", "print": "印刷", "back": "← クイズへ", "sheet": "印刷用問題用紙"},
+}
+
+WS_T = """<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title} — {sheet}</title>
+<style>
+:root{{--paper:#fff;--ink:#111;--ink3:#555;--rule:#bbb;--accent:#b23a12}}
+body{{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans",sans-serif;font-size:13.5px;line-height:1.55}}
+.wrap{{max-width:820px;margin:0 auto;padding:26px 22px 60px}}
+h1{{font-family:Georgia,"Nanum Myeongjo",serif;font-size:24px;margin:0 0 6px;letter-spacing:-.01em}}
+.meta{{font-size:13px;margin:12px 0 4px;color:var(--ink)}}
+.instr{{font-size:12.5px;color:var(--ink3);margin:0 0 18px}}
+h2{{font-family:Georgia,"Nanum Myeongjo",serif;font-size:16px;margin:22px 0 8px;border-bottom:1px solid var(--rule);padding-bottom:3px}}
+.wq{{margin:0 0 11px;page-break-inside:avoid}}
+.qq{{margin:0 0 3px;font-weight:600}}
+.qq b{{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:600;margin-right:6px}}
+.wo{{margin:0 0 1px 0;font-size:13px;color:#222}}
+.wo b{{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400;margin-right:5px}}
+.key{{page-break-before:always}}
+.kp{{margin:0 0 7px;font-size:12.5px;page-break-inside:avoid}}
+.kp b{{font-family:ui-monospace,Menlo,Consolas,monospace}}
+.noprint{{margin:0 0 14px}}
+.noprint button{{font:inherit;font-size:12px;padding:6px 11px;border:1px solid var(--rule);background:transparent;cursor:pointer}}
+a{{color:var(--accent)}}
+@media print{{.noprint{{display:none!important}} body{{font-size:10.5pt}} .wrap{{max-width:none;padding:0}}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p class="noprint"><a href="{backHref}">{back}</a> · <button type="button" onclick="window.print()">{printBtn}</button></p>
+<h1>{title} — {sheet}</h1>
+<p class="meta">{name}: ____________________ &nbsp;&nbsp; {date}: ____________________</p>
+<p class="instr">{instr}</p>
+{questions}
+<h2 class="key">{keyTitle}</h2>
+{key}
+</div>
+</body>
+</html>
+"""
+
+
+def write_worksheets():
+    for lang in LANGS:
+        w = WS_UI[lang]
+        out = []
+        for i in range(len(SECTIONS)):
+            out.append(f"<h2>{('0'+(str(i+1)))[-2:]} {html.escape(SECTIONS[i][lang])}</h2>")
+            for q in [x for x in Q if x["sec"] == i]:
+                opts = "".join(
+                    f'<div class="wo"><b>{"ABCD"[k]}.</b>{html.escape(o[lang])}</div>'
+                    for k, o in enumerate(q["opts"]))
+                out.append(f'<div class="wq"><p class="qq"><b>{q["id"].replace("q","Q")}</b>{html.escape(q["q"][lang])}</p>{opts}</div>')
+        keys = []
+        for q in Q:
+            keys.append(
+                f'<p class="kp"><b>{q["id"].replace("q","Q")} {html.escape(w["answer"])} {"ABCD"[q["a"]]}</b> — {html.escape(q["why"][lang])}</p>')
+        back = "../" if lang != "ko" else "./"
+        page = WS_T.format(
+            lang=lang, title=html.escape(TITLES[lang][0]), sheet=html.escape(w["sheet"]),
+            backHref=back, back=html.escape(w["back"]), printBtn=html.escape(w["print"]),
+            name=html.escape(w["name"]), date=html.escape(w["date"]), instr=html.escape(w["instr"]),
+            questions="\n".join(out), keyTitle=html.escape(w["keyTitle"]), key="\n".join(keys))
+        dest = OUT / ("worksheet.html" if lang == "ko" else f"{lang}/worksheet.html")
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_text(page, encoding="utf-8")
+    print("worksheets written")
+
+
+QUICK_SECTIONS = [
+    ("ko", "한국어", [
+        ("원칙", "집에서, 1주일, 라디오로."),
+        ("단계 전환 (브레이크 스톤)", "뉴스 2건 + 현실 신호 1건이 같은 방향이면 단계 전환. 신호를 본 뒤 8시간 안에 실행한다. 감정이 아니라 미리 정한 신호로 판단."),
+        ("정전", "엘리베이터 타지 말고 계단. 냉장고는 열지 않는다. 촛불 대신 LED 랜턴/헤드램프. 휴대폰은 절전. 라디오: KBS 1라디오 서울 FM 97.3 / AM 711. 응급 119."),
+        ("물", "1인 1일 3.8L × 7일 (4인 106L ≈ 2L 생수 53병). 끓여 1분, 또는 무향 염소계 표백제 1L당 8방울."),
+        ("식량", "1인 1일 2,000kcal × 7일. 즉석식품 위주. 부탄 버너 + 부탄 8개 이상, 환기."),
+        ("전력", "파워뱅크 20,000mAh × 2 항상 만충. 라디오는 AM/FM 수동충전."),
+        ("연락·서류·현금", "하루 3번 정해진 시각 체크인. 연락처 종이 2부. 소액권 현금 10~20만원. 신분증·보험·처방전 사본."),
+    ]),
+    ("en", "English", [
+        ("Rule", "At home, for a week, with the radio."),
+        ("Stage change (braking stone)", "Two news items plus one real-world sign in the same direction switch the stage. Act within eight hours of seeing the sign — by pre-set signals, not feelings."),
+        ("Outage", "No elevators — use the stairs. Keep the fridge closed. LED lanterns and headlamps, never candles. Save phone power. Radio: NOAA Weather Radio 162.400–162.550 MHz (US) / BBC Radio 4 LW 198 kHz (UK). Emergency 911 (US) / 999 (UK)."),
+        ("Water", "3.8 L per person per day × 7 days. Boil for one minute, or 8 drops of unscented bleach per litre."),
+        ("Food", "2,000 kcal per person per day × 7 days, ready-to-eat first. Butane stove with 8+ cans, ventilate."),
+        ("Power", "Two 20,000 mAh power banks kept full. A hand-crank AM/FM radio."),
+        ("Contact · papers · cash", "Three check-ins a day at set times. Two paper contact lists. Small notes of cash. Copies of ID, insurance and prescriptions."),
+    ]),
+    ("zh", "中文", [
+        ("原则", "在家里，一周，用收音机。"),
+        ("阶段切换（制动石）", "两条新闻加一个现实征兆方向一致时切换阶段；看到征兆后 8 小时内执行。靠预定的信号判断，不靠情绪。"),
+        ("停电", "不坐电梯，走楼梯。不要开冰箱。用 LED 灯，不用蜡烛。手机省电。收音机：中国之声（北京 FM 106.1 / AM 639）。急救 120 · 火警 119 · 报警 110。"),
+        ("水", "每人每天 3.8 升 × 7 天。煮沸 1 分钟，或每升加 8 滴无香漂白水。"),
+        ("粮食", "每人每天 2,000 千卡 × 7 天，以即食为主。卡式炉加 8 个以上气罐，注意通风。"),
+        ("电力", "两个 20,000mAh 充电宝保持满电。手摇 AM/FM 收音机。"),
+        ("联络·证件·现金", "每天 3 次定时报平安。纸质联络表 2 份。小额现金。身份证、保险、处方复印件。"),
+    ]),
+    ("ja", "日本語", [
+        ("原則", "家で、一週間、ラジオで。"),
+        ("段階の切り替え（ブレーキストーン）", "ニュース2件＋現実の兆候1件が同じ方向なら段階を切り替える。兆候を見てから8時間以内に実行。感情ではなく決めた信号で判断。"),
+        ("停電", "エレベーターに乗らず階段。冷蔵庫は開けない。ろうそくではなく LED ランタン。スマホは省電力。ラジオ：NHKラジオ第1（東京 AM 594kHz）。119。"),
+        ("水", "1人1日 3.8L × 7日。1分煮沸、または無香の塩素系漂白剤を1Lに8滴。"),
+        ("食料", "1人1日 2,000kcal × 7日、即食中心。カセットコンロ＋ボンベ8本以上、換気。"),
+        ("電力", "20,000mAh モバイルバッテリー2台を常に満充電。手回し AM/FM ラジオ。"),
+        ("連絡・書類・現金", "1日3回決まった時刻に安否確認。連絡先の紙2部。小額紙幣の現金。身分証・保険・処方箋のコピー。"),
+    ]),
+]
+
+
+def write_quick():
+    blocks = []
+    for lang, label, items in QUICK_SECTIONS:
+        rows = "".join(f"<dt>{html.escape(k)}</dt><dd>{html.escape(v)}</dd>" for k, v in items)
+        blocks.append(f'<section id="q-{lang}"><h2>{html.escape(label)}</h2><dl>{rows}</dl><p class="noprint"><a href="{"https://dogebi.github.io/family-ai-blackout-qa/" if lang=="ko" else f"https://dogebi.github.io/family-ai-blackout-qa/{lang}/"}">퀴즈 / Quiz →</a> · <a href="https://dogebi.github.io/family-ai-blackout-plan/">지침서 / Playbook →</a></p></section>')
+    page = """<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>가족 행동명령서 — 핵심 요약 (4개 언어)</title>
+<style>
+:root{--paper:#f7f4ec;--paper2:#efeadd;--ink:#17160f;--ink2:#403d33;--ink3:#6c675a;--rule:#d9d2bf;--accent:#b23a12;--card:#fbf9f2}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans",sans-serif;font-size:15px;line-height:1.6}
+.wrap{max-width:900px;margin:0 auto;padding:26px 20px 60px}
+h1{font-family:Georgia,"Nanum Myeongjo",serif;font-size:26px;margin:0 0 4px}
+section{border:1px solid var(--rule);background:var(--card);padding:14px 18px;margin:0 0 16px}
+h2{font-family:Georgia,"Nanum Myeongjo",serif;font-size:19px;margin:0 0 8px}
+dt{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.04em;color:var(--ink3);margin-top:8px}
+dd{margin:2px 0 0}
+a{color:var(--accent)}
+</style>
+</head>
+<body><div class="wrap">
+<h1>가족 행동명령서 — 핵심 요약</h1>
+<p style="color:var(--ink3);font-size:13px;margin:0 0 14px">정전·단수·식량 위기에 대한 행동 원칙 요약 (한국어 · English · 中文 · 日本語)</p>
+""" + "\n".join(blocks) + "\n</div></body>\n</html>\n"
+    (OUT / "quick.html").write_text(page, encoding="utf-8")
+    print("quick written")
+
+
 def build():
     answer_key = {q["id"]: q["a"] for q in Q}
     (OUT / "server").mkdir(parents=True, exist_ok=True)
@@ -1513,7 +1762,7 @@ def build():
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine")},
+                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
@@ -1546,6 +1795,9 @@ def build():
             wrongBtn=html.escape(ui["wrongBtn"]), ratesTitle=html.escape(ui["ratesTitle"]),
             consent=html.escape(ui["consent"]),
             groupLabel=html.escape(ui["groupLabel"]),
+            shareCard=html.escape(ui["shareCard"]), distTitle=html.escape(ui["distTitle"]),
+            worksheetLabel=html.escape(ui["worksheetLabel"]), quickLabel=html.escape(ui["quickLabel"]),
+            wsHref="worksheet.html", quickHref=("quick.html" if lang=="ko" else "../quick.html"),
             hint=html.escape(ui["hint"]), verdictNote=html.escape(VERDICT_NOTE[lang]),
             footerLeft=html.escape(FOOT[lang][0]), footerRight=html.escape(FOOT[lang][1]),
             gateTitle=html.escape(ui["gateTitle"]), gateNote=html.escape(ui["gateNote"]),
@@ -1571,6 +1823,8 @@ def build():
     print("admin", len(admin_html), adest)
     print("answer_key:", len(answer_key), "questions ->", OUT / "server" / "answer_key.json")
     write_pwa()
+    write_worksheets()
+    write_quick()
 
 if __name__ == "__main__":
     build()
