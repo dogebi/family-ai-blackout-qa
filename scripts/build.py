@@ -703,6 +703,15 @@ JS = r"""
 
 UI2 = {
     "ko": {
+        "dailyLabel": "오늘의 도전", "groupCompare": "우리 가족 평균 {a} vs 전체 평균 {b} · 가족 {n}명 / 전체 {m}명",
+        "groupEmpty": "아직 우리 가족 기록이 없습니다.",
+        "pracBtn": "오답 복습", "pracTitle": "오답 복습 — 틀린 문제만 다시",
+        "pracEmpty": "복습할 오답이 없습니다.", "pracDone": "복습 완료 — 복구!", "pracProgress": "{d} / {n}", "pracClose": "닫기",
+        "tMaster": "만전 수호자", "tNear": "근접 만전",
+        "tWater": "물·식량 달인", "tRadio": "라디오 장인", "tStory": "시나리오 탐험가",
+        "tPlan": "준비 만전", "tGroup": "가족 대원",
+        "badgesLabel": "배지", "titlesLabel": "칭호",
+        "scenarioLabel": "정전 시나리오",
         "firstGraded": "채점(첫 선택): {v}",
         "firstRule": "채점은 각 문제를 처음 선택한 답으로 계산됩니다. 이후에 바꾼 답은 연습할 때만 쓰입니다.",
         "comboLine": "합계: 행동 점검 {a}/24 + 지침서 준비 점검 {b}/24 = {c}/{m} ({p}%)",
@@ -734,6 +743,15 @@ UI2 = {
         "noteCount": "응답자 {n}명"
     },
     "en": {
+        "dailyLabel": "Daily challenge", "groupCompare": "Family average {a} vs global average {b} · {n} in family / {m} overall",
+        "groupEmpty": "No records for this family yet.",
+        "pracBtn": "Review mistakes", "pracTitle": "Mistake review — retry the wrong ones",
+        "pracEmpty": "No wrong answers to review.", "pracDone": "Review complete — recovered!", "pracProgress": "{d} / {n}", "pracClose": "Close",
+        "tMaster": "Full-mastery keeper", "tNear": "Near-perfect",
+        "tWater": "Water & food expert", "tRadio": "Radio master", "tStory": "Scenario explorer",
+        "tPlan": "Readiness perfect", "tGroup": "Family member",
+        "badgesLabel": "Badges", "titlesLabel": "Titles",
+        "scenarioLabel": "Outage scenario",
         "firstGraded": "Graded (first choice): {v}",
         "firstRule": "Grading uses the first answer you chose for each question; later changes are for practice only.",
         "comboLine": "Combined: action quiz {a}/24 + playbook readiness {b}/24 = {c}/{m} ({p}%)",
@@ -765,6 +783,15 @@ UI2 = {
         "noteCount": "{n} respondents"
     },
     "zh": {
+        "dailyLabel": "每日挑战", "groupCompare": "本家庭平均 {a} · 全体平均 {b} · 家庭 {n} 人 / 全体 {m} 人",
+        "groupEmpty": "这个家庭还没有记录。",
+        "pracBtn": "错题复习", "pracTitle": "错题复习 — 只重做答错的题",
+        "pracEmpty": "没有需要复习的错题。", "pracDone": "复习完成 — 已恢复！", "pracProgress": "{d} / {n}", "pracClose": "关闭",
+        "tMaster": "万全守护者", "tNear": "接近满分",
+        "tWater": "水粮达人", "tRadio": "收音机大师", "tStory": "情景探索者",
+        "tPlan": "准备满分", "tGroup": "家庭成员",
+        "badgesLabel": "徽章", "titlesLabel": "称号",
+        "scenarioLabel": "停电情景",
         "firstGraded": "评分（首次选择）：{v}",
         "firstRule": "评分按每题第一次选择的答案计算，之后修改的答案仅用于练习。",
         "comboLine": "合计：行动检验 {a}/24 + 指南准备自检 {b}/24 = {c}/{m}（{p}%）",
@@ -796,6 +823,15 @@ UI2 = {
         "noteCount": "{n} 位答题者"
     },
     "ja": {
+        "dailyLabel": "今日の挑戦", "groupCompare": "家族平均 {a}・全体平均 {b}・家族 {n}人 / 全体 {m}人",
+        "groupEmpty": "まだ家族の記録がありません。",
+        "pracBtn": "間違い復習", "pracTitle": "間違い復習 — 間違えた問題だけ",
+        "pracEmpty": "復習する間違いはありません。", "pracDone": "復習完了 — 回復！", "pracProgress": "{d} / {n}", "pracClose": "閉じる",
+        "tMaster": "満点の守り手", "tNear": "あと一歩",
+        "tWater": "水・食料マスター", "tRadio": "ラジオ名人", "tStory": "シナリオ探検家",
+        "tPlan": "準備満点", "tGroup": "家族メンバー",
+        "badgesLabel": "バッジ", "titlesLabel": "称号",
+        "scenarioLabel": "停電シナリオ",
         "firstGraded": "採点（最初の選択）：{v}",
         "firstRule": "採点は各問題で最初に選んだ答えで計算します。後から変えた答えは練習用です。",
         "comboLine": "合計：行動点検 {a}/24 + 指針準備点検 {b}/24 = {c}/{m}（{p}%）",
@@ -1008,6 +1044,19 @@ JS = r"""
       v.querySelector('.pct').textContent=pct+'%';
       v.querySelector('.vmsg').textContent=right+' / '+D.questions.length+' · '+msg;
       v.querySelector('.vnote').textContent=D.verdictNote;
+      var tl=document.getElementById('titles');
+      if(tl){
+        var tt=[];
+        if(right===D.questions.length) tt.push(D.ui.tMaster);
+        else if(right/D.questions.length>=0.9) tt.push(D.ui.tNear);
+        function secAll(sec){var qs=D.questions.filter(function(q){return q.sec===sec;}); return qs.length>0 && qs.every(function(q){return first[q.id]===q.a;});}
+        if(secAll(3)) tt.push(D.ui.tWater);
+        if(secAll(2)) tt.push(D.ui.tRadio);
+        try{ if((JSON.parse(localStorage.getItem('family-qa.scenario.endings'))||[]).length>=3) tt.push(D.ui.tStory); }catch(e){}
+        try{ var pl=JSON.parse(localStorage.getItem('family-plan.v2')||'{}'); var pn=0, ps=0; for(var k in pl){ if(/^q\d+$/.test(k)){ pn++; var oi=parseInt(pl[k],10); if(oi>=0&&oi<=2) ps+=2-oi; } } if(pn>=12 && ps===24) tt.push(D.ui.tPlan); }catch(e){}
+        if(profile&&profile.group) tt.push(D.ui.tGroup);
+        tl.textContent = tt.length ? (D.ui.titlesLabel+': '+tt.join(' · ')) : '';
+      }
       var cb=document.getElementById('combo');
       if(cb){
         var ps=null;
@@ -1135,6 +1184,7 @@ JS = r"""
   }
   var pname=document.getElementById('pname'), pphone=document.getElementById('pphone'), pstart=document.getElementById('pstart'), pgroup=document.getElementById('pgroup');
   if(profile){ if(pname)pname.value=profile.name; if(pphone)pphone.value=profile.phone; if(pgroup)pgroup.value=profile.group||''; }
+  try{ var ug=new URLSearchParams(location.search).get('group'); if(ug && pgroup && !pgroup.value){ pgroup.value=ug.replace(/[^A-Za-z0-9_-]/g,'').toUpperCase().slice(0,16); } }catch(e){}
   if(pstart)pstart.addEventListener('click',function(){
     var nm=(pname.value||'').replace(/\s+/g,' ').trim().slice(0,30), ph=(pphone.value||'').replace(/\D/g,'');
     if(!nm||ph.length<7||ph.length>15){ setGateErr(D.ui.gateErr); return; }
@@ -1199,7 +1249,7 @@ JS = r"""
   function reloadBoard(){
     if(!API) return;
     var g=(profile&&profile.group&&grpMode)?profile.group:'';
-    fetch(API+'/api/leaderboard'+(g?'?group='+encodeURIComponent(g):'')).then(function(r){return r.json()}).then(renderBoard).catch(function(){});
+    fetch(API+'/api/leaderboard'+(g?'?group='+encodeURIComponent(g):'')).then(function(r){return r.json()}).then(function(d){ renderBoard(d); compareGroup(g,d); }).catch(function(){});
     fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); renderDist(); }).catch(function(){});
   }
 
@@ -1240,6 +1290,67 @@ JS = r"""
     box.innerHTML=t;
   }
 
+  function avgOf(rows){ if(!rows||!rows.length) return 0; var s=0; rows.forEach(function(r){ s+=r.score; }); return Math.round(s/rows.length*10)/10; }
+  function compareGroup(g,d){
+    var el=document.getElementById('grpcompare'); if(!el) return;
+    if(!g){ el.textContent=''; return; }
+    fetch(API+'/api/leaderboard').then(function(r){return r.json()}).then(function(all){
+      if(!((d&&d.rows)||[]).length){ el.textContent=D.ui.groupEmpty; return; }
+      el.textContent=D.ui.groupCompare.replace('{a}',avgOf(d.rows)).replace('{b}',avgOf(all.rows)).replace('{n}',d.rows.length).replace('{m}',all.count||0);
+    }).catch(function(){});
+  }
+
+  /* ---- mistake review (practice) ---- */
+  var pbtn=document.getElementById('pracbtn'), pbox=document.getElementById('practice');
+  function wrongList(){ return D.questions.filter(function(q){ return first[q.id]!==undefined && first[q.id]!==q.a; }); }
+  function closePractice(){ if(pbox) pbox.innerHTML=''; if(pbtn) pbtn.textContent=D.ui.pracBtn; }
+  function openPractice(){
+    if(!pbox) return;
+    var wl=wrongList();
+    pbox.innerHTML='';
+    var h=document.createElement('h2'); h.className='sec'; h.innerHTML='<span class="num">↺</span>'+esc(D.ui.pracTitle);
+    pbox.appendChild(h);
+    if(!wl.length){ var ne=document.createElement('p'); ne.className='note-small'; ne.textContent=D.ui.pracEmpty; pbox.appendChild(ne); }
+    else {
+      var solved=0, need=wl.length;
+      var prog=document.createElement('span'); prog.className='note-small'; prog.id='pracprog'; prog.style.marginLeft='8px';
+      h.appendChild(prog);
+      function upd(){ prog.textContent=D.ui.pracProgress.replace('{d}',solved).replace('{n}',need); }
+      upd();
+      var note=document.createElement('p'); note.className='note-small'; note.textContent=D.ui.pracDone; note.style.display='none';
+      var wrap=document.createElement('div');
+      wl.forEach(function(q){
+        var d=document.createElement('div'); d.className='q'; d.style.marginBottom='10px';
+        var qt=document.createElement('p'); qt.className='q-text'; qt.textContent=q.q; d.appendChild(qt);
+        var box=document.createElement('div'); box.className='opts'; d.appendChild(box);
+        var fb=document.createElement('div'); fb.className='fb'; d.appendChild(fb);
+        var done=false;
+        q.opts.forEach(function(text,ix){
+          var b=document.createElement('button'); b.type='button'; b.className='opt';
+          b.innerHTML='<span class="mark">'+'ABCD'[ix]+'</span><span>'+esc(text)+'</span>';
+          b.addEventListener('click', function(){
+            if(done) return; done=true;
+            var ok=ix===q.a;
+            box.querySelectorAll('.opt').forEach(function(o,k){ o.classList.remove('wrong'); o.setAttribute('aria-pressed', k===ix?'true':'false'); if(k===q.a) o.classList.add('correct'); });
+            if(!ok){ b.classList.add('wrong'); }
+            fb.className='fb show '+(ok?'ok':'bad');
+            fb.textContent=(ok?D.ui.correct+' · ':D.ui.wrong+' — '+q.opts[q.a]+' · ')+q.why;
+            if(ok){ solved++; upd(); }
+            if(solved>=need){ try{ localStorage.setItem('family-qa.practice.done', JSON.stringify({at:new Date().toISOString().slice(0,10)})); }catch(e){} note.style.display=''; }
+          });
+          box.appendChild(b);
+        });
+        wrap.appendChild(d);
+      });
+      pbox.appendChild(wrap); pbox.appendChild(note);
+    }
+    var cb=document.createElement('button'); cb.type='button'; cb.className='ghost'; cb.textContent=D.ui.pracClose;
+    cb.addEventListener('click', closePractice);
+    pbox.appendChild(cb);
+    try{ pbox.scrollIntoView({behavior:'smooth',block:'start'}); }catch(e){}
+  }
+  if(pbtn) pbtn.addEventListener('click', openPractice);
+
   /* reset answers (keeps profile) */
   document.getElementById('reset').addEventListener('click',function(){
     st={}; save(st); first={}; saveFirst(first); submittedFor=''; me=null;
@@ -1249,6 +1360,7 @@ JS = r"""
       var fb=d.querySelector('.fb'); fb.className='fb'; fb.innerHTML='';
     });
     var v=document.getElementById('verdict'); var sub=v.querySelector('.verdict-sub'); if(sub)sub.remove();
+    closePractice();
     paintScore(); applyProfile(); renderRates(); renderDist();
     window.scrollTo({top:0,behavior:'auto'});
   });
@@ -1330,21 +1442,24 @@ HTML_T = """<!doctype html>
 <div class="verdict" id="verdict" aria-live="polite">
   <div class="vrow"><span class="pct">0%</span><h3 class="vmsg"></h3></div>
   <p class="vnote">{verdictNote}</p>
+  <p class="titles" id="titles" style="margin:8px 0 0;font-size:14px;color:var(--ink2)"></p>
   <p class="combo" id="combo" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--ink2);margin:8px 0 0"></p>
-  <p style="margin:10px 0 0"><button class="ghost" type="button" id="sharebtn">{shareCard}</button></p>
+  <p style="margin:10px 0 0"><button class="ghost" type="button" id="sharebtn">{shareCard}</button> <button class="ghost" type="button" id="pracbtn">{pracBtn}</button></p>
 </div>
+<div id="practice"></div>
 <h2 class="sec" id="disth"><span class="num">▦</span>{distTitle}</h2>
 <div class="board" id="dist"></div>
 <h2 class="sec" id="rateh"><span class="num">％</span>{ratesTitle}</h2>
 <div class="board" id="rates"></div>
 <h2 class="sec" id="boardh"><span class="num">＋</span>{boardTitle}</h2>
 <button class="ghost" type="button" id="grpbtn" style="display:none;margin:0 0 10px"></button>
+<p class="note-small" id="grpcompare" style="margin:0 0 10px"></p>
 <div class="board" id="board"></div>
 </div>
 <footer><div class="wrap">
   <span>{footerLeft}</span><br>
   <span>{footerRight}</span>
-  <span style="float:right"><a href="{wsHref}">{worksheetLabel}</a> · <a href="{quickHref}">{quickLabel}</a> · <a href="{adminHref}">{adminLink}</a></span>
+  <span style="float:right"><a href="{wsHref}">{worksheetLabel}</a> · <a href="{quickHref}">{quickLabel}</a> · <a href="scenario.html">{scenarioLabel}</a> · <a href="daily.html">{dailyLabel}</a> · <a href="badges.html">{badgesLabel}</a> · <a href="{adminHref}">{adminLink}</a></span>
 </div></footer>
 <script>window.QA_SW="{swHref}";</script>
 <script>window.QA_API=new URLSearchParams(location.search).get('api')||'{apiBase}';</script>
@@ -1557,8 +1672,8 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 AUTOLANG = """<script>(function(){try{var pref=localStorage.getItem('family-qa.lang');if(pref)return;var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().slice(0,2);if(nav==='en'||nav==='zh'||nav==='ja'){localStorage.setItem('family-qa.lang',nav);location.replace(nav+'/'+location.search);}}catch(e){}})();</script>"""
 
 SW_JS = """/* family-qa service worker */
-const CACHE='family-qa-v4';
-const ASSETS=['./','./en/','./zh/','./ja/','./worksheet.html','./en/worksheet.html','./zh/worksheet.html','./ja/worksheet.html','./quick.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='family-qa-v5';
+const ASSETS=['./','./en/','./zh/','./ja/','./worksheet.html','./en/worksheet.html','./zh/worksheet.html','./ja/worksheet.html','./quick.html','./scenario.html','./en/scenario.html','./zh/scenario.html','./ja/scenario.html','./daily.html','./en/daily.html','./zh/daily.html','./ja/daily.html','./badges.html','./en/badges.html','./zh/badges.html','./ja/badges.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
 self.addEventListener('fetch',function(e){
@@ -1779,7 +1894,7 @@ def build():
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel","firstRule","firstGraded")},
+                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel","firstRule","firstGraded","scenarioLabel","tMaster","tNear","tWater","tRadio","tStory","tPlan","tGroup","badgesLabel","titlesLabel","dailyLabel","groupCompare","groupEmpty","pracBtn","pracTitle","pracEmpty","pracDone","pracProgress","pracClose")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
@@ -1813,8 +1928,10 @@ def build():
             consent=html.escape(ui["consent"]),
             groupLabel=html.escape(ui["groupLabel"]),
             shareCard=html.escape(ui["shareCard"]), distTitle=html.escape(ui["distTitle"]),
+            pracBtn=html.escape(ui["pracBtn"]),
             worksheetLabel=html.escape(ui["worksheetLabel"]), quickLabel=html.escape(ui["quickLabel"]),
             wsHref="worksheet.html", quickHref=("quick.html" if lang=="ko" else "../quick.html"),
+            scenarioLabel=html.escape(ui["scenarioLabel"]), badgesLabel=html.escape(ui["badgesLabel"]), dailyLabel=html.escape(ui["dailyLabel"]),
             hint=html.escape(ui["hint"]), verdictNote=html.escape(VERDICT_NOTE[lang]),
             footerLeft=html.escape(FOOT[lang][0]), footerRight=html.escape(FOOT[lang][1]),
             gateTitle=html.escape(ui["gateTitle"]), gateNote=html.escape(ui["gateNote"]),

@@ -9,6 +9,8 @@
   - systemd user unit: `family-qa.service`
   - 관리자 계정: `~/.config/family-qa/admin.env` 의 `FAMILY_QA_ADMIN_ID` / `FAMILY_QA_ADMIN_PASSWORD` (레포에 없음, 절대 커밋 금지). `/admin/` 에서 ID·비밀번호로 로그인 → 세션 토큰(12h)
 - 기능
+  - (v6) 재미 요소: 정전 시나리오 분기(`scenario.html`, 엔딩 3종), 배지 컬렉션(`badges.html`, 12종), 오늘의 도전 5문항+연속일수(`daily.html`, `family-qa.daily`), 칭호 표시(만전 수호자·근접 만전·물·식량 달인·라디오 장인·시나리오 탐험가·준비 만전·가족 대원), 가족 대결 비교(가족 평균 vs 전체 평균 + `?group=` 초대 링크), 오답 복습(복구 배지, `family-qa.practice.done`)
+  - 빌드: `python3 scripts/build.py && python3 scripts/build_extras.py`
   - (v5) 채점은 각 문항 **처음 선택한 답** 기준(`family-qa.first`). 이후 변경은 연습용 표시(초록/빨강)일 뿐 점수·제출·순위에는 첫 선택만 반영. 변경한 문항에는 "채점(첫 선택): 정답/오답" 표시. 오답만 보기는 채점(첫 선택) 기준으로 필터
   - (v4) 점수 분포 히스토그램, 결과 카드 PNG 저장(canvas), 첫 기록→현재 점수 성장 표시(`first_score`), 지침서 09절 자가점검(`family-plan.v2`) 합산 판정(48점), 인쇄용 문제지 4개 언어(`worksheet.html`), 핵심 요약 4개 언어(`quick.html`)
   - (v3) 답안 키 공통(`family-qa.answers` — 언어 전환해도 유지), 언어 자동 감지(root에서 navigator.language→en/zh/ja 이동, 스위처 클릭 시 `family-qa.lang` 고정)
