@@ -203,6 +203,8 @@ h1{{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-size:27px;letter-sp
 .btnrow button,.btnrow a{{font:inherit;font-size:13px;padding:8px 13px;border:1px solid var(--rule);background:transparent;color:var(--ink2);cursor:pointer;text-decoration:none;border-radius:2px}}
 .btnrow a:hover,.btnrow button:hover{{border-color:var(--accent);color:var(--accent)}}
 .found{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ink3)}}
+@media (max-width:560px){{.wrap{{padding:20px 14px 56px}} h1{{font-size:23px}} .scene{{padding:15px 14px}} .scene .txt{{font-size:16px}} .choices button{{padding:12px 13px;min-height:44px}} .btnrow button,.btnrow a{{min-height:40px;display:inline-flex;align-items:center}}}}
+
 </style>
 </head>
 <body>
@@ -314,6 +316,8 @@ h1{{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-size:27px;letter-sp
 .badge .ds{{font-size:12px;color:var(--ink3)}}
 .badge.off{{opacity:.6}}
 .badge.off .nm::after{{content:" · {locked}";font-weight:400;font-size:11px;color:var(--ink3)}}
+@media (max-width:560px){{.wrap{{padding:20px 14px 56px}} h1{{font-size:23px}} .grid{{gap:8px}} .badge{{padding:10px 11px}}}}
+
 </style>
 </head>
 <body>
@@ -422,6 +426,8 @@ h1{{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-size:26px;letter-sp
 .btnrow button:hover,.btnrow a:hover{{border-color:var(--accent);color:var(--accent)}}
 .res{{font-family:Georgia,"Nanum Myeongjo",serif;font-size:34px;color:var(--accent)}}
 .small{{font-size:12.5px;color:var(--ink3)}}
+@media (max-width:560px){{.wrap{{padding:20px 14px 56px}} h1{{font-size:22px}} .card{{padding:14px}} .opt{{padding:11px 12px;min-height:44px}} .btnrow button,.btnrow a{{min-height:40px;display:inline-flex;align-items:center}}}}
+
 </style>
 </head>
 <body>

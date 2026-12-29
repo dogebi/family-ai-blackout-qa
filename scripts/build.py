@@ -506,6 +506,8 @@ CSS = r"""
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
+html[lang="ja"] body,html[lang="zh"] body{word-break:normal;line-break:strict}
+html[lang="ja"] .q-text,html[lang="ja"] .opt,html[lang="ja"] .fb,html[lang="zh"] .q-text,html[lang="zh"] .opt,html[lang="zh"] .fb{word-break:normal;overflow-wrap:anywhere}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic","Hiragino Sans","PingFang SC",sans-serif;font-size:17px;line-height:1.72;word-break:keep-all;overflow-wrap:break-word}
 @supports (text-wrap:pretty){p{text-wrap:pretty} h1,h2{text-wrap:balance}}
 .wrap{max-width:920px;margin:0 auto;padding:0 28px}
@@ -572,18 +574,43 @@ h2.sec .num{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,C
 .verdict .vrow{display:flex;gap:18px;align-items:baseline;flex-wrap:wrap}
 .verdict p{margin:6px 0 0;color:var(--ink2)}
 footer{border-top:1px solid var(--rule);padding:22px 0 60px;font-size:13px;color:var(--ink3)}
+.footlinks{display:block;margin-top:8px;line-height:1.9}
+@media (min-width:721px){.footlinks{float:right;margin-top:0}}
 @media (max-width:720px){
   .wrap{padding:0 18px}
   body{font-size:16px}
   header.hero{padding-top:38px;padding-bottom:22px}
-  .topbar .wrap{padding:8px 0}
+  .topbar .wrap{padding:8px 0;gap:6px 12px}
+  .topbar{font-size:11.5px}
+  .langs a{padding:6px 8px}
+  .themebtn{width:36px;height:36px}
   h2.sec{margin-top:34px}
-  .opt{padding:10px}
+  .scorebar{flex-wrap:wrap;gap:8px 10px;font-size:11.5px;padding:8px 0}
+  .scorebar .bar{flex:1 1 100%;order:2}
+  .scorebar #combotext{order:3}
+  .scorebar button.ghost{min-height:38px;padding:7px 11px}
+  .opt{padding:11px 12px;font-size:15.5px;min-height:44px}
+  .q-text{font-size:16px}
+  .verdict{padding:14px 16px}
+  .verdict .pct{font-size:34px}
+  .summary{padding:14px 16px}
+  .gate input{min-width:0;width:100%}
+  .board{padding:12px 12px}
+  .lbtable{font-size:12.5px}
+  .lbtable th,.lbtable td{padding:6px 6px}
+  footer{padding:18px 0 44px}
+  .footlinks a{display:inline-block;padding:4px 0}
+  button.ghost{min-height:38px}
 }
 @media (max-width:420px){
   .wrap{padding:0 14px}
   h1{font-size:32px}
+  .hero-links{font-size:13px}
 }
+@media (hover:none){
+  .opt:hover{border-color:var(--rule)}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 @media print{
   .topbar,.scorebar,.hero-links,.verdict button,.fb .why{display:none!important}
@@ -1487,7 +1514,7 @@ HTML_T = """<!doctype html>
 <footer><div class="wrap">
   <span>{footerLeft}</span><br>
   <span>{footerRight}</span>
-  <span style="float:right"><a href="{wsHref}">{worksheetLabel}</a> · <a href="{quickHref}">{quickLabel}</a> · <a href="scenario.html">{scenarioLabel}</a> · <a href="daily.html">{dailyLabel}</a> · <a href="badges.html">{badgesLabel}</a> · <a href="{adminHref}">{adminLink}</a></span>
+  <span class="footlinks"><a href="{wsHref}">{worksheetLabel}</a> · <a href="{quickHref}">{quickLabel}</a> · <a href="scenario.html">{scenarioLabel}</a> · <a href="daily.html">{dailyLabel}</a> · <a href="badges.html">{badgesLabel}</a> · <a href="{adminHref}">{adminLink}</a></span>
 </div></footer>
 <script>window.QA_SW="{swHref}";</script>
 <script>window.QA_API=new URLSearchParams(location.search).get('api')||'{apiBase}';</script>
@@ -1550,6 +1577,15 @@ h1{font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-weight:600;font-size
 .card{border:1px solid var(--rule);background:var(--card);padding:14px 16px;margin:0 0 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 label{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;color:var(--ink3);letter-spacing:.05em}
 input{display:block;margin-top:3px;font:inherit;font-size:14px;padding:6px 9px;border:1px solid var(--rule);background:var(--paper);color:var(--ink);border-radius:2px;min-width:220px}
+@media (max-width:720px){
+  .wrap{padding:18px 14px 46px}
+  h1{font-size:22px}
+  input{width:100%;min-width:0;min-height:40px}
+  button{min-height:40px}
+  .tablewrap{border:1px solid var(--rule)}
+  table{min-width:680px}
+  .kpis{gap:10px 16px}
+}
 button{font:inherit;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:7px 12px;border:1px solid var(--rule);background:transparent;color:var(--ink2);cursor:pointer;border-radius:2px}
 button:hover{border-color:var(--accent);color:var(--accent)}
 button.danger{border-color:var(--bad);color:var(--bad)}
@@ -1700,7 +1736,7 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 AUTOLANG = """<script>(function(){try{var pref=localStorage.getItem('family-qa.lang');if(pref)return;var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().slice(0,2);if(nav==='en'||nav==='zh'||nav==='ja'){localStorage.setItem('family-qa.lang',nav);location.replace(nav+'/'+location.search);}}catch(e){}})();</script>"""
 
 SW_JS = """/* family-qa service worker */
-const CACHE='family-qa-v5';
+const CACHE='family-qa-v6';
 const ASSETS=['./','./en/','./zh/','./ja/','./worksheet.html','./en/worksheet.html','./zh/worksheet.html','./ja/worksheet.html','./quick.html','./scenario.html','./en/scenario.html','./zh/scenario.html','./ja/scenario.html','./daily.html','./en/daily.html','./zh/daily.html','./ja/daily.html','./badges.html','./en/badges.html','./zh/badges.html','./ja/badges.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
