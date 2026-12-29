@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Family Action Q&A — results backend (FastAPI + SQLite).
 
-Public API (CORS *):
+Public API (CORS allowlist):
   GET  /api/health
   GET  /api/stats                  -> count, per-question correct rates, buckets, avg
   GET  /api/leaderboard            -> best attempt per phone (masked), sorted by score
@@ -36,7 +36,9 @@ KST = timezone(timedelta(hours=9))
 
 os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
 app = FastAPI(title="family-qa")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_credentials=False,
+_CORS_DEFAULT = "https://dogebi.github.io,http://127.0.0.1:8471,http://localhost:8471,http://127.0.0.1:8470,http://localhost:8470"
+CORS_ORIGINS = [o.strip() for o in os.environ.get("FAMILY_QA_CORS", _CORS_DEFAULT).split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials=False,
                    allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
                    allow_headers=["*"])
 
@@ -60,6 +62,8 @@ def init_db():
         created_at TEXT NOT NULL
     )""")
     con.execute("CREATE INDEX IF NOT EXISTS ix_results_phone ON results(phone)")
+    con.execute("DELETE FROM results WHERE id NOT IN (SELECT MAX(id) FROM results GROUP BY phone)")
+    con.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_results_phone ON results(phone)")
     con.commit()
     con.close()
 
@@ -133,16 +137,12 @@ def post_result(body: ResultIn, request: Request):
         answers.append(ai)
     score = sum(1 for qid, ai in zip(QIDS, answers) if ai == ANSWER_KEY[qid])
     con = db()
-    prev = con.execute("SELECT id FROM results WHERE phone=? ORDER BY id ASC LIMIT 1", (phone,)).fetchone()
     now = now_kst()
-    if prev is None:
-        cur = con.execute("INSERT INTO results(name,phone,lang,answers,score,total,created_at) VALUES(?,?,?,?,?,?,?)",
-                          (name, phone, lang, json.dumps(answers), score, TOTAL, now))
-        rid = cur.lastrowid
-    else:
-        con.execute("UPDATE results SET name=?, lang=?, answers=?, score=?, total=?, created_at=? WHERE id=?",
-                    (name, lang, json.dumps(answers), score, TOTAL, now, prev["id"]))
-        rid = prev["id"]
+    con.execute("""INSERT INTO results(name,phone,lang,answers,score,total,created_at) VALUES(?,?,?,?,?,?,?)
+                   ON CONFLICT(phone) DO UPDATE SET name=excluded.name, lang=excluded.lang, answers=excluded.answers,
+                     score=excluded.score, total=excluded.total, created_at=excluded.created_at""",
+                (name, phone, lang, json.dumps(answers), score, TOTAL, now))
+    rid = con.execute("SELECT id FROM results WHERE phone=?", (phone,)).fetchone()["id"]
     con.commit()
     st = beat_stats(con, score)
     con.close()

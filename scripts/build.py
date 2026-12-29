@@ -75,7 +75,7 @@ add(0,
      "en": "What about the elevator during an outage?",
      "zh": "停电时电梯怎么办？",
      "ja": "停電中のエレベーターは？"},
-    [{"ko": "119를 누르면 안전하니 탄다", "en": "Take it — 119 is on call", "zh": "可以坐，119 会来", "ja": "119を押せば安全なので乗る"},
+    [{"ko": "119를 누르면 안전하니 탄다", "en": "Take it — 911 will come", "zh": "可以坐，119 会来", "ja": "119を押せば安全なので乗る"},
      {"ko": "타지 않고 계단을 이용한다", "en": "Do not take it; use the stairs", "zh": "不要坐，走楼梯", "ja": "乗らずに階段を使う"},
      {"ko": "아파트 직원이 오면 타도 된다", "en": "Fine if building staff are there", "zh": "有物业人员就可以坐", "ja": "職員がいれば乗る"},
      {"ko": "내려갈 때만 탄다", "en": "Only when going down", "zh": "只在回家时坐", "ja": "降りるときだけ乗る"}],
@@ -277,7 +277,7 @@ add(4,
     [{"ko": "기분과 느낌", "en": "Mood and feeling", "zh": "心情和感觉", "ja": "気分や勘"},
      {"ko": "뉴스 2건 + 현실 신호 1건 같은 미리 정한 신호", "en": "Pre-set signals such as two news items plus one real-world sign", "zh": "预先定好的信号：两条新闻加一个现实征兆", "ja": "ニュース2件＋現実の兆候1件など、あらかじめ決めた信号"},
      {"ko": "이웃이 먼저 움직이면 따라간다", "en": "Follow the neighbours", "zh": "跟着邻居", "ja": "隣に合わせる"},
-     {"ko": "119에 물어보고 정한다", "en": "Call 119 and ask", "zh": "打 119 问", "ja": "119に聞く"}],
+     {"ko": "119에 물어보고 정한다", "en": "Call 911 and ask", "zh": "打 119 问", "ja": "119に聞く"}],
     1,
     {"ko": "전환은 감정이 아니라 신호로. 신호를 보면 8시간 안에 실행한다. (07절)",
      "en": "Stages follow signals, not feelings. Act within eight hours of seeing them. (Section 07)",
@@ -714,6 +714,7 @@ UI2 = {
         "maskedNote": "전화번호는 가운데가 가려진 채 공개됩니다.",
         "submitted": "기록됨 — 전체 {n}명 중 {r}위 · {b}%의 응답자를 앞섰습니다",
         "submitFail": "서버에 기록하지 못했습니다 — 인터넷 연결 또는 서비스 상태를 확인해 주세요.",
+        "submitPending": "오프라인 또는 서버 연결 불가 — 이 기기에 저장해 두었고, 연결되면 자동으로 기록됩니다.",
         "submittedFirst": "기록됨 — 첫 응답자입니다",
         "adminLink": "관리자",
         "noteCount": "응답자 {n}명"
@@ -731,6 +732,7 @@ UI2 = {
         "maskedNote": "Phone numbers are shown masked.",
         "submitted": "Recorded — rank {r} of {n} · you beat {b}% of respondents",
         "submitFail": "Could not record on the server — check the connection or service status.",
+        "submitPending": "Offline or server unreachable — saved on this device and will be recorded automatically when the connection returns.",
         "submittedFirst": "Recorded — you are the first respondent",
         "adminLink": "Admin",
         "noteCount": "{n} respondents"
@@ -748,6 +750,7 @@ UI2 = {
         "maskedNote": "电话号码公开时中间部分打码。",
         "submitted": "已记录 — 共 {n} 人，排名第 {r}，超过 {b}% 的答题者",
         "submitFail": "未能记录到服务器 — 请检查网络或服务状态。",
+        "submitPending": "离线或无法连接服务器 — 已暂存在本设备，恢复连接后会自动提交记录。",
         "submittedFirst": "已记录 — 你是第一位答题者",
         "adminLink": "管理",
         "noteCount": "{n} 位答题者"
@@ -765,6 +768,7 @@ UI2 = {
         "maskedNote": "電話番号は中央を伏せて公開します。",
         "submitted": "記録しました — {n}名中{r}位・回答者の{b}%を上回っています",
         "submitFail": "サーバーに記録できませんでした — 接続またはサービス状態を確認してください。",
+        "submitPending": "オフラインまたはサーバーに接続できません — この端末に保存し、接続が戻ると自動で記録します。",
         "submittedFirst": "記録しました — 最初の回答者です",
         "adminLink": "管理",
         "noteCount": "回答者 {n}名"
@@ -798,9 +802,11 @@ table.lbtable tr.me td{color:var(--ink);font-weight:600}
 JS = r"""
 (function(){
   var D=window.QA, L=D.lang, API=String(window.QA_API||'').replace(/\/+$/,'');
-  var KEY='family-qa.v1.'+L, PKEY='family-qa.profile', mem={};
+  var KEY='family-qa.answers', OLDKEY='family-qa.v1.'+L, PKEY='family-qa.profile', PEND='family-qa.pending', mem={};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-  function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return Object.assign({},mem)}}
+  function load(){try{var raw=localStorage.getItem(KEY);
+    if(raw===null){var ob=localStorage.getItem(OLDKEY); if(ob!==null){localStorage.setItem(KEY,ob); localStorage.removeItem(OLDKEY); return JSON.parse(ob)||{};}}
+    return JSON.parse(raw)||{};}catch(e){return Object.assign({},mem)}}
   function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}}
   function loadProfile(){try{var p=JSON.parse(localStorage.getItem(PKEY));if(p&&p.name&&p.phone)return p;}catch(e){} return null;}
   function saveProfile(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
@@ -815,6 +821,7 @@ JS = r"""
   });
   var pbtn=document.getElementById('print');
   if(pbtn)pbtn.addEventListener('click',function(){window.print()});
+  document.querySelectorAll('.langs a').forEach(function(a){a.addEventListener('click',function(){try{localStorage.setItem('family-qa.lang',a.getAttribute('data-l')||L)}catch(e){}})});
 
   var main=document.getElementById('quiz'), groups=[];
   D.sections.forEach(function(sec,i){
@@ -959,30 +966,53 @@ JS = r"""
   });
 
   /* ---- submit + leaderboard ---- */
+  function verdictSub(){
+    var v=document.getElementById('verdict');
+    var p=v.querySelector('.verdict-sub')||document.createElement('p'); p.className='verdict-sub';
+    if(!p.parentNode) v.appendChild(p);
+    return p;
+  }
+  function showResultMsg(res){
+    verdictSub().textContent = res.count>1 ? D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat) : D.ui.submittedFirst;
+  }
+  function postResult(pl){
+    return fetch(API+'/api/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:pl.lang,name:pl.name,phone:pl.phone,answers:pl.answers})})
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); });
+  }
+  function hasPending(){var r='';try{r=localStorage.getItem(PEND)||''}catch(e){} return !!r;}
   function maybeSubmit(){
+    if(hasPending()) return;
     var answered=0; D.questions.forEach(function(q){ if(st[q.id]!==undefined) answered++; });
     if(answered<D.questions.length||!profile||!API) return;
     var ans=D.questions.map(function(q){ return st[q.id]===undefined?-1:st[q.id]; });
     var sig=L+'|'+ans.join(',');
     if(submitting||submittedFor===sig) return;
     submitting=true; submittedFor=sig;
-    fetch(API+'/api/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:L,name:profile.name,phone:profile.phone,answers:ans})})
-      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    postResult({lang:L,name:profile.name,phone:profile.phone,answers:ans})
       .then(function(res){
         me=res; submitting=false;
-        var v=document.getElementById('verdict');
-        var p=v.querySelector('.verdict-sub')||document.createElement('p'); p.className='verdict-sub';
-        if(!p.parentNode) v.appendChild(p);
-        p.textContent = res.count>1 ? D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat) : D.ui.submittedFirst;
+        try{localStorage.removeItem(PEND)}catch(e){}
+        showResultMsg(res);
         reloadBoard();
       })
       .catch(function(){ submitting=false; submittedFor='';
-        var v=document.getElementById('verdict');
-        var p=v.querySelector('.verdict-sub')||document.createElement('p'); p.className='verdict-sub';
-        if(!p.parentNode) v.appendChild(p);
-        p.textContent=D.ui.submitFail;
+        try{localStorage.setItem(PEND,JSON.stringify({lang:L,name:profile.name,phone:profile.phone,answers:ans,sig:sig}))}catch(e){}
+        verdictSub().textContent=D.ui.submitPending;
       });
   }
+  function flushPending(){
+    if(!API) return;
+    var raw=''; try{raw=localStorage.getItem(PEND)||''}catch(e){}
+    if(!raw) return;
+    var pl; try{pl=JSON.parse(raw)}catch(e){ try{localStorage.removeItem(PEND)}catch(x){} return; }
+    if(!pl||!pl.name||!pl.phone||!pl.answers) return;
+    postResult(pl).then(function(res){
+      try{localStorage.removeItem(PEND)}catch(e){}
+      if(pl.sig) submittedFor=pl.sig;
+      me=res; showResultMsg(res); reloadBoard();
+    }).catch(function(){});
+  }
+  window.addEventListener('online',flushPending);
 
   function reloadBoard(){
     if(!API) return;
@@ -1040,8 +1070,10 @@ JS = r"""
   if(API){
     fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; }).catch(function(){});
     reloadBoard();
+    flushPending();
     maybeSubmit();
   }
+  if('serviceWorker' in navigator && window.QA_SW){ try{navigator.serviceWorker.register(window.QA_SW).catch(function(){});}catch(e){} }
   window.__QA={state:function(){return Object.assign({},st)}, profile:function(){return profile?Object.assign({},profile):null}, total:D.questions.length, lang:L, api:API};
 })();
 """
@@ -1061,6 +1093,10 @@ HTML_T = """<!doctype html>
 <link rel="alternate" hreflang="en" href="https://dogebi.github.io/family-ai-blackout-qa/en/">
 <link rel="alternate" hreflang="zh" href="https://dogebi.github.io/family-ai-blackout-qa/zh/">
 <link rel="alternate" hreflang="ja" href="https://dogebi.github.io/family-ai-blackout-qa/ja/">
+<link rel="manifest" href="{manifestHref}">
+<link rel="icon" type="image/png" sizes="192x192" href="{iconHref}">
+<link rel="apple-touch-icon" href="{iconHref}">
+{autolang}
 <style>{css}</style>
 </head>
 <body>
@@ -1111,6 +1147,7 @@ HTML_T = """<!doctype html>
   <span>{footerRight}</span>
   <span style="float:right"><a href="{adminHref}">{adminLink}</a></span>
 </div></footer>
+<script>window.QA_SW="{swHref}";</script>
 <script>window.QA_API=new URLSearchParams(location.search).get('api')||'{apiBase}';</script>
 <script>window.QA={data};</script>
 <script>{js}</script>
@@ -1297,6 +1334,72 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 </html>
 """
 
+AUTOLANG = """<script>(function(){try{var pref=localStorage.getItem('family-qa.lang');if(pref)return;var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().slice(0,2);if(nav==='en'||nav==='zh'||nav==='ja'){localStorage.setItem('family-qa.lang',nav);location.replace(nav+'/'+location.search);}}catch(e){}})();</script>"""
+
+SW_JS = """/* family-qa service worker */
+const CACHE='family-qa-v1';
+const ASSETS=['./','./en/','./zh/','./ja/','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
+self.addEventListener('fetch',function(e){
+  var req=e.request;
+  if(req.method!=='GET') return;
+  var url=new URL(req.url);
+  if(url.origin!==self.location.origin) return;
+  if(url.pathname.indexOf('/admin/')>=0) return;
+  if(req.mode==='navigate'){
+    e.respondWith(fetch(req).then(function(r){var cp=r.clone();caches.open(CACHE).then(function(c){c.put(req,cp);});return r;}).catch(function(){return caches.match(req).then(function(m){return m||caches.match('./');});}));
+    return;
+  }
+  e.respondWith(caches.match(req).then(function(m){return m||fetch(req).then(function(r){var cp=r.clone();caches.open(CACHE).then(function(c){c.put(req,cp);});return r;});}));
+});
+"""
+
+MANIFEST = {
+    "name": "가족 행동명령서 — 점검 퀴즈",
+    "short_name": "행동명령서",
+    "description": "정전·단수·식량 위기 가족 행동명령서 24문항 점검 (ko/en/zh/ja)",
+    "lang": "ko",
+    "start_url": "./",
+    "scope": "./",
+    "display": "standalone",
+    "background_color": "#f7f4ec",
+    "theme_color": "#f7f4ec",
+    "icons": [
+        {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+        {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    ],
+}
+
+def write_pwa():
+    icons = OUT / "icons"; icons.mkdir(parents=True, exist_ok=True)
+    try:
+        from PIL import Image, ImageDraw
+        def draw(size):
+            im = Image.new("RGB", (size, size), (247, 244, 236))
+            d = ImageDraw.Draw(im)
+            m = int(size * 0.07)
+            d.rectangle([m, m, size - m, size - m], outline=(217, 210, 191), width=max(2, size // 110))
+            pad = int(size * 0.20); lh = int(size * 0.075); gap = int(size * 0.065)
+            y = pad
+            for k, w in enumerate((0.60, 0.46, 0.54, 0.36)):
+                bw = int((size - 2 * pad) * w)
+                d.rectangle([pad, y, pad + bw, y + lh], fill=(23, 22, 15) if k < 2 else (108, 103, 90))
+                y += lh + gap
+            sq = int(size * 0.17)
+            d.rectangle([size - pad - sq, pad, size - pad, pad + sq], fill=(178, 58, 18))
+            return im
+        big = draw(512)
+        big.resize((512, 512)).save(icons / "icon-512.png")
+        big.resize((192, 192)).save(icons / "icon-192.png")
+        print("icons written")
+    except Exception as e:
+        print("icon generation skipped:", e)
+    (OUT / "manifest.webmanifest").write_text(json.dumps(MANIFEST, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT / "sw.js").write_text(SW_JS, encoding="utf-8")
+    print("pwa: manifest + sw")
+
+
 def build():
     answer_key = {q["id"]: q["a"] for q in Q}
     (OUT / "server").mkdir(parents=True, exist_ok=True)
@@ -1308,7 +1411,7 @@ def build():
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","submittedFirst","gateErr","noteCount","who","change")},
+                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
@@ -1325,7 +1428,7 @@ def build():
                 href = "../"
             else:
                 href = f"../{l}/"
-            links.append(f'<a class="{"on" if l==lang else ""}" href="{href}">{LANG_LABEL[l]}</a>')
+            links.append(f'<a class="{"on" if l==lang else ""}" href="{href}" data-l="{l}">{LANG_LABEL[l]}</a>')
         langs_html="".join(links)
         summary="".join(f"<li>{html.escape(x)}</li>" for x in ui["summary"])
         t = TITLES[lang]
@@ -1345,6 +1448,10 @@ def build():
             start=html.escape(ui["start"]), boardTitle=html.escape(ui["boardTitle"]),
             adminHref=admin_href, adminLink=html.escape(ui["adminLink"]),
             apiBase=API_BASE,
+            manifestHref="./manifest.webmanifest" if lang=="ko" else "../manifest.webmanifest",
+            iconHref="./icons/icon-192.png" if lang=="ko" else "../icons/icon-192.png",
+            swHref="./sw.js" if lang=="ko" else "../sw.js",
+            autolang=(AUTOLANG if lang=="ko" else ""),
             data=js_data, js=JS,
         )
         dest = OUT / ("index.html" if lang=="ko" else f"{lang}/index.html")
@@ -1358,6 +1465,7 @@ def build():
     adest.write_text(admin_html, encoding="utf-8")
     print("admin", len(admin_html), adest)
     print("answer_key:", len(answer_key), "questions ->", OUT / "server" / "answer_key.json")
+    write_pwa()
 
 if __name__ == "__main__":
     build()
