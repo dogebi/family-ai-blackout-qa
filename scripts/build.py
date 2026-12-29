@@ -703,6 +703,8 @@ JS = r"""
 
 UI2 = {
     "ko": {
+        "comboLabel": "콤보", "comboBest": "최고 콤보 {n}", "hofTitle": "명예의 전당",
+        "sigLabel": "가족 서명",
         "dailyLabel": "오늘의 도전", "groupCompare": "우리 가족 평균 {a} vs 전체 평균 {b} · 가족 {n}명 / 전체 {m}명",
         "groupEmpty": "아직 우리 가족 기록이 없습니다.",
         "pracBtn": "오답 복습", "pracTitle": "오답 복습 — 틀린 문제만 다시",
@@ -743,6 +745,8 @@ UI2 = {
         "noteCount": "응답자 {n}명"
     },
     "en": {
+        "comboLabel": "Combo", "comboBest": "Best combo {n}", "hofTitle": "Hall of fame",
+        "sigLabel": "Family signatures",
         "dailyLabel": "Daily challenge", "groupCompare": "Family average {a} vs global average {b} · {n} in family / {m} overall",
         "groupEmpty": "No records for this family yet.",
         "pracBtn": "Review mistakes", "pracTitle": "Mistake review — retry the wrong ones",
@@ -783,6 +787,8 @@ UI2 = {
         "noteCount": "{n} respondents"
     },
     "zh": {
+        "comboLabel": "连击", "comboBest": "最高连击 {n}", "hofTitle": "荣誉榜",
+        "sigLabel": "家人签名",
         "dailyLabel": "每日挑战", "groupCompare": "本家庭平均 {a} · 全体平均 {b} · 家庭 {n} 人 / 全体 {m} 人",
         "groupEmpty": "这个家庭还没有记录。",
         "pracBtn": "错题复习", "pracTitle": "错题复习 — 只重做答错的题",
@@ -823,6 +829,8 @@ UI2 = {
         "noteCount": "{n} 位答题者"
     },
     "ja": {
+        "comboLabel": "コンボ", "comboBest": "最高コンボ {n}", "hofTitle": "殿堂",
+        "sigLabel": "家族の署名",
         "dailyLabel": "今日の挑戦", "groupCompare": "家族平均 {a}・全体平均 {b}・家族 {n}人 / 全体 {m}人",
         "groupEmpty": "まだ家族の記録がありません。",
         "pracBtn": "間違い復習", "pracTitle": "間違い復習 — 間違えた問題だけ",
@@ -887,6 +895,13 @@ table.lbtable thead th{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,mo
 table.lbtable tr.me td{color:var(--ink);font-weight:600}
 .note-small{font-size:12.5px;color:var(--ink3);margin:6px 0 0}
 
+.hofh{font-family:Georgia,"Nanum Myeongjo",serif;font-size:16px;margin:0 0 8px;color:var(--ink2)}
+.hof{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}
+.hofcard{border:1px solid var(--rule);background:var(--card);padding:10px 12px;min-width:0}
+.hofcard .rk{font-family:Georgia,"Nanum Myeongjo",serif;font-size:24px;color:var(--accent);line-height:1}
+.hofcard .nm{font-weight:600;font-size:14px;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hofcard .sc{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;color:var(--ink3)}
+@media (max-width:560px){.hof{grid-template-columns:1fr}}
 .distbox{display:flex;gap:14px;align-items:flex-end;border:1px solid var(--rule);background:var(--card);padding:16px 16px 12px;font-size:12.5px}
 .distcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
 .distbar{width:100%;max-width:70px;background:var(--accent);min-height:2px}
@@ -1036,6 +1051,13 @@ JS = r"""
       g.list.forEach(function(q){ if(st[q.id]!==undefined){n++; if(st[q.id]===q.a) r++;} });
       g.meta.textContent=D.ui.sectionScore+' '+r+' / '+g.list.length;
     });
+    var cbx=document.getElementById('combotext');
+    if(cbx){
+      var curc=0, bestc=0;
+      D.questions.forEach(function(q){ if(first[q.id]===undefined) return; if(first[q.id]===q.a){ curc++; if(curc>bestc) bestc=curc; } else curc=0; });
+      try{ var stc=JSON.parse(localStorage.getItem('family-qa.combo')||'{}'); if(bestc>(stc.best||0)){ stc.best=bestc; localStorage.setItem('family-qa.combo', JSON.stringify(stc)); } if((stc.best||0)>bestc) bestc=stc.best; }catch(e){}
+      cbx.textContent = (curc>=2 ? D.ui.comboLabel+' '+curc : '') + (bestc>=3 ? (curc>=2?' · ':'')+D.ui.comboBest.replace('{n}',bestc) : '');
+    }
     var v=document.getElementById('verdict');
     if(answered===D.questions.length){
       var pct=Math.round(right/D.questions.length*100);
@@ -1280,7 +1302,12 @@ JS = r"""
       s+='<text x="'+(left+bw+6)+'" y="'+(y+17)+'" font-size="12" style="fill:var(--ink3)">'+r.score+'/'+total+'</text>';
     });
     s+='</svg>';
-    var t=gnote+'<div class="chartwrap">'+s+'</div>';
+    var hof='<h3 class="hofh">'+esc(D.ui.hofTitle)+'</h3><div class="hof">';
+    rows.slice(0,3).forEach(function(r,i){
+      hof+='<div class="hofcard"><div class="rk">'+(i+1)+'</div><div class="nm">'+esc(r.name)+'</div><div class="sc">'+r.score+'/'+total+' ('+r.pct+'%)</div></div>';
+    });
+    hof+='</div>';
+    var t=gnote+hof+'<div class="chartwrap">'+s+'</div>';
     t+='<div class="tablewrap"><table class="lbtable"><thead><tr><th>'+esc(D.ui.rank)+'</th><th>'+esc(D.ui.name)+'</th><th>'+esc(D.ui.phone)+'</th><th>'+esc(D.ui.scoreCol)+'</th><th>'+esc(D.ui.langCol)+'</th><th>'+esc(D.ui.when)+'</th></tr></thead><tbody>';
     rows.forEach(function(r){
       var isMe = mine && r.phone===mine.phone;
@@ -1434,6 +1461,7 @@ HTML_T = """<!doctype html>
   <span>{progress}: <b id="ptext">0 / 24</b></span>
   <div class="bar"><i id="pbar"></i></div>
   <b id="ctext"></b>
+  <span id="combotext" style="font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--accent)"></span>
   <button class="ghost" type="button" id="wrongbtn">{wrongBtn}</button>
   <button class="ghost" type="button" id="reset">{reset}</button>
 </div>
@@ -1736,10 +1764,10 @@ def write_pwa():
 
 
 WS_UI = {
-    "ko": {"name": "이름", "date": "날짜", "instr": "지침서를 보지 않고 24문항을 풀고, 뒤의 정답·해설로 채점한다. 문항당 1점, 만점 24점.", "keyTitle": "정답과 해설", "answer": "정답", "print": "인쇄", "back": "← 퀴즈로", "sheet": "인쇄용 문제지"},
-    "en": {"name": "Name", "date": "Date", "instr": "Answer the 24 questions without the playbook, then grade with the answer key at the end. One point per question, 24 max.", "keyTitle": "Answer key", "answer": "Answer", "print": "Print", "back": "← Back to quiz", "sheet": "Printable worksheet"},
-    "zh": {"name": "姓名", "date": "日期", "instr": "不看指南完成 24 题，再用后面的答案与解析评分。每题 1 分，满分 24 分。", "keyTitle": "答案与解析", "answer": "答案", "print": "打印", "back": "← 返回测验", "sheet": "打印用试卷"},
-    "ja": {"name": "名前", "date": "日付", "instr": "指針を見ずに24問を解き、末尾の解答・解説で採点する。1問1点、満点24点。", "keyTitle": "解答と解説", "answer": "正解", "print": "印刷", "back": "← クイズへ", "sheet": "印刷用問題用紙"},
+    "ko": {"name": "이름", "date": "날짜", "instr": "지침서를 보지 않고 24문항을 풀고, 뒤의 정답·해설로 채점한다. 문항당 1점, 만점 24점.", "keyTitle": "정답과 해설", "answer": "정답", "print": "인쇄", "back": "← 퀴즈로", "sheet": "인쇄용 문제지", "sig": "가족 서명"},
+    "en": {"name": "Name", "date": "Date", "instr": "Answer the 24 questions without the playbook, then grade with the answer key at the end. One point per question, 24 max.", "keyTitle": "Answer key", "answer": "Answer", "print": "Print", "back": "← Back to quiz", "sheet": "Printable worksheet", "sig": "Family signatures"},
+    "zh": {"name": "姓名", "date": "日期", "instr": "不看指南完成 24 题，再用后面的答案与解析评分。每题 1 分，满分 24 分。", "keyTitle": "答案与解析", "answer": "答案", "print": "打印", "back": "← 返回测验", "sheet": "打印用试卷", "sig": "家人签名"},
+    "ja": {"name": "名前", "date": "日付", "instr": "指針を見ずに24問を解き、末尾の解答・解説で採点する。1問1点、満点24点。", "keyTitle": "解答と解説", "answer": "正解", "print": "印刷", "back": "← クイズへ", "sheet": "印刷用問題用紙", "sig": "家族の署名"},
 }
 
 WS_T = """<!doctype html>
@@ -1775,6 +1803,7 @@ a{{color:var(--accent)}}
 <p class="noprint"><a href="{backHref}">{back}</a> · <button type="button" onclick="window.print()">{printBtn}</button></p>
 <h1>{title} — {sheet}</h1>
 <p class="meta">{name}: ____________________ &nbsp;&nbsp; {date}: ____________________</p>
+<p class="meta">{sig}: ____________________ &nbsp; ____________________ &nbsp; ____________________</p>
 <p class="instr">{instr}</p>
 {questions}
 <h2 class="key">{keyTitle}</h2>
@@ -1805,6 +1834,7 @@ def write_worksheets():
             lang=lang, title=html.escape(TITLES[lang][0]), sheet=html.escape(w["sheet"]),
             backHref=back, back=html.escape(w["back"]), printBtn=html.escape(w["print"]),
             name=html.escape(w["name"]), date=html.escape(w["date"]), instr=html.escape(w["instr"]),
+            sig=html.escape(w.get("sig", "가족 서명")),
             questions="\n".join(out), keyTitle=html.escape(w["keyTitle"]), key="\n".join(keys))
         dest = OUT / ("worksheet.html" if lang == "ko" else f"{lang}/worksheet.html")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1894,7 +1924,7 @@ def build():
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel","firstRule","firstGraded","scenarioLabel","tMaster","tNear","tWater","tRadio","tStory","tPlan","tGroup","badgesLabel","titlesLabel","dailyLabel","groupCompare","groupEmpty","pracBtn","pracTitle","pracEmpty","pracDone","pracProgress","pracClose")},
+                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel","firstRule","firstGraded","scenarioLabel","tMaster","tNear","tWater","tRadio","tStory","tPlan","tGroup","badgesLabel","titlesLabel","dailyLabel","groupCompare","groupEmpty","pracBtn","pracTitle","pracEmpty","pracDone","pracProgress","pracClose","comboLabel","comboBest","hofTitle","sigLabel")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
