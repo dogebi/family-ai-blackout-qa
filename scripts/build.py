@@ -564,6 +564,7 @@ h2.sec .num{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,C
 .fb.ok .tag{color:var(--ok)} .fb.bad .tag{color:var(--bad)}
 .fb .why{display:block;margin-top:4px;color:var(--ink3);font-size:13.5px}
 .fb .why b{color:var(--ink2);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.05em;margin-right:6px;font-weight:400}
+.fb .firstmark{display:block;margin-top:5px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink3);letter-spacing:.02em}
 .verdict{border:1px solid var(--rule);background:var(--card);padding:16px 20px;margin:30px 0 0;display:none}
 .verdict.show{display:block}
 .verdict h3{margin:0 0 4px;font-family:Georgia,"Nanum Myeongjo","Batang",serif;font-size:22px;letter-spacing:-.01em}
@@ -702,6 +703,8 @@ JS = r"""
 
 UI2 = {
     "ko": {
+        "firstGraded": "채점(첫 선택): {v}",
+        "firstRule": "채점은 각 문제를 처음 선택한 답으로 계산됩니다. 이후에 바꾼 답은 연습할 때만 쓰입니다.",
         "comboLine": "합계: 행동 점검 {a}/24 + 지침서 준비 점검 {b}/24 = {c}/{m} ({p}%)",
         "comboMissing": "지침서 09절 준비 점검을 먼저 완료하면 합산 판정이 나옵니다.", "comboLink": "지침서 열기 →",
         "worksheetLabel": "인쇄용 문제지", "quickLabel": "핵심 요약 (4개 언어)",
@@ -731,6 +734,8 @@ UI2 = {
         "noteCount": "응답자 {n}명"
     },
     "en": {
+        "firstGraded": "Graded (first choice): {v}",
+        "firstRule": "Grading uses the first answer you chose for each question; later changes are for practice only.",
         "comboLine": "Combined: action quiz {a}/24 + playbook readiness {b}/24 = {c}/{m} ({p}%)",
         "comboMissing": "Complete the playbook section 09 readiness check first to see the combined verdict.", "comboLink": "Open the playbook →",
         "worksheetLabel": "Printable worksheet", "quickLabel": "Quick reference (4 languages)",
@@ -760,6 +765,8 @@ UI2 = {
         "noteCount": "{n} respondents"
     },
     "zh": {
+        "firstGraded": "评分（首次选择）：{v}",
+        "firstRule": "评分按每题第一次选择的答案计算，之后修改的答案仅用于练习。",
         "comboLine": "合计：行动检验 {a}/24 + 指南准备自检 {b}/24 = {c}/{m}（{p}%）",
         "comboMissing": "先完成指南第09节准备自检，即可看到合计判定。", "comboLink": "打开指南 →",
         "worksheetLabel": "打印用试卷", "quickLabel": "核心摘要（四种语言）",
@@ -789,6 +796,8 @@ UI2 = {
         "noteCount": "{n} 位答题者"
     },
     "ja": {
+        "firstGraded": "採点（最初の選択）：{v}",
+        "firstRule": "採点は各問題で最初に選んだ答えで計算します。後から変えた答えは練習用です。",
         "comboLine": "合計：行動点検 {a}/24 + 指針準備点検 {b}/24 = {c}/{m}（{p}%）",
         "comboMissing": "指針09節の準備点検を先に完了すると合計判定が出ます。", "comboLink": "指針を開く →",
         "worksheetLabel": "印刷用問題用紙", "quickLabel": "要点まとめ（4言語）",
@@ -841,7 +850,6 @@ table.lbtable th,table.lbtable td{padding:6px 8px;border-bottom:1px solid var(--
 table.lbtable thead th{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.05em;color:var(--ink3);font-weight:600}
 table.lbtable tr.me td{color:var(--ink);font-weight:600}
 .note-small{font-size:12.5px;color:var(--ink3);margin:6px 0 0}
-body.wrongonly .q.ok{display:none}
 
 .distbox{display:flex;gap:14px;align-items:flex-end;border:1px solid var(--rule);background:var(--card);padding:16px 16px 12px;font-size:12.5px}
 .distcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
@@ -861,16 +869,19 @@ body.wrongonly .q.ok{display:none}
 JS = r"""
 (function(){
   var D=window.QA, L=D.lang, API=String(window.QA_API||'').replace(/\/+$/,'');
-  var KEY='family-qa.answers', OLDKEY='family-qa.v1.'+L, PKEY='family-qa.profile', PEND='family-qa.pending', mem={};
+  var KEY='family-qa.answers', FKEY='family-qa.first', OLDKEY='family-qa.v1.'+L, PKEY='family-qa.profile', PEND='family-qa.pending', mem={};
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function load(){try{var raw=localStorage.getItem(KEY);
     if(raw===null){var ob=localStorage.getItem(OLDKEY); if(ob!==null){localStorage.setItem(KEY,ob); localStorage.removeItem(OLDKEY); return JSON.parse(ob)||{};}}
     return JSON.parse(raw)||{};}catch(e){return Object.assign({},mem)}}
   function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){mem=s}}
+  function loadFirst(){try{return JSON.parse(localStorage.getItem(FKEY))||{}}catch(e){return {}}}
+  function saveFirst(s){try{localStorage.setItem(FKEY,JSON.stringify(s))}catch(e){}}
   function loadProfile(){try{var p=JSON.parse(localStorage.getItem(PKEY));if(p&&p.name&&p.phone)return p;}catch(e){} return null;}
   function saveProfile(p){try{localStorage.setItem(PKEY,JSON.stringify(p))}catch(e){}}
   function maskPhone(p){p=String(p||'').replace(/\D/g,'');if(p.length<=4)return '****';return p.slice(0,3)+'-****-'+p.slice(-4);}
-  var st=load(), profile=loadProfile(), stats=null, me=null, submitting=false, submittedFor='';
+  var st=load(), first=loadFirst(), profile=loadProfile(), stats=null, me=null, submitting=false, submittedFor='';
+  D.questions.forEach(function(q){ if(first[q.id]===undefined && st[q.id]!==undefined){ first[q.id]=st[q.id]; } }); saveFirst(first);
 
   var tbtn=document.querySelector('[data-theme-toggle]');
   if(tbtn)tbtn.addEventListener('click',function(ev){
@@ -917,6 +928,7 @@ JS = r"""
     var ix=parseInt(btn.dataset.ix,10);
     if(st[q.id]===ix) return;
     st[q.id]=ix; save(st);
+    if(first[q.id]===undefined){ first[q.id]=ix; saveFirst(first); }
     paintQ(q, true);
     paintScore();
     if(ix===q.a) hintFor(q);
@@ -968,17 +980,18 @@ JS = r"""
     fb.className='fb show '+(ok?'ok':'bad');
     if(wonly) applyWrongOnly();
     fb.innerHTML='<span class="tag">'+(ok?esc(D.ui.correct):esc(D.ui.wrong)+' '+esc(q.opts[q.a]))+'</span><span class="why"><b>'+esc(D.ui.why)+'</b>'+esc(q.why)+'</span>';
+    if(first[q.id]!==undefined && first[q.id]!==cur){ var fm=document.createElement('span'); fm.className='firstmark'; fm.textContent=D.ui.firstGraded.replace('{v}', first[q.id]===q.a?D.ui.correct:D.ui.wrong); fb.appendChild(fm); }
   }
 
   function scoreNow(){
     var r=0;
-    D.questions.forEach(function(q){ if(st[q.id]===q.a) r++; });
+    D.questions.forEach(function(q){ if(first[q.id]===q.a) r++; });
     return r;
   }
 
   function paintScore(){
     var answered=0, right=0;
-    D.questions.forEach(function(q){ if(st[q.id]!==undefined){answered++; if(st[q.id]===q.a) right++;} });
+    D.questions.forEach(function(q){ if(st[q.id]!==undefined){answered++; if(first[q.id]===q.a) right++;} });
     document.getElementById('ptext').textContent=answered+' / '+D.questions.length;
     document.getElementById('ctext').textContent=D.ui.correct+' '+right;
     document.getElementById('pbar').style.width=(D.questions.length?answered/D.questions.length*100:0)+'%';
@@ -1014,14 +1027,18 @@ JS = r"""
   function applyWrongOnly(){
     document.body.classList.toggle('wrongonly', wonly);
     groups.forEach(function(g){
-      var hideAll = wonly && g.list.every(function(q){ return st[q.id]!==undefined && st[q.id]===q.a; });
+      var hideAll = wonly && g.list.every(function(q){ return first[q.id]!==undefined && first[q.id]===q.a; });
+      g.list.forEach(function(q){
+        var d=document.getElementById('qq-'+q.id); if(!d) return;
+        d.style.display = (wonly && first[q.id]!==undefined && first[q.id]===q.a) ? 'none' : '';
+      });
       var h=document.getElementById('sec'+g.i);
       if(h) h.style.display = hideAll ? 'none' : '';
       if(g.meta) g.meta.style.display = hideAll ? 'none' : '';
     });
     if(wbtn) wbtn.textContent = wonly ? D.ui.wrongAll : D.ui.wrongBtn;
     var box=document.getElementById('rates');
-    if(wonly && !D.questions.some(function(q){ return st[q.id]!==undefined && st[q.id]!==q.a; }) && box){
+    if(wonly && !D.questions.some(function(q){ return first[q.id]!==undefined && first[q.id]!==q.a; }) && box){
       var w=document.getElementById('wrongnote');
       var sb=document.getElementById('scorebar');
       if(!w){ w=document.createElement('p'); w.id='wrongnote'; w.className='note-small'; if(sb&&sb.parentNode) sb.parentNode.insertBefore(w, sb.nextSibling); }
@@ -1147,7 +1164,7 @@ JS = r"""
     if(hasPending()) return;
     var answered=0; D.questions.forEach(function(q){ if(st[q.id]!==undefined) answered++; });
     if(answered<D.questions.length||!profile||!API) return;
-    var ans=D.questions.map(function(q){ return st[q.id]===undefined?-1:st[q.id]; });
+    var ans=D.questions.map(function(q){ return first[q.id]===undefined?-1:first[q.id]; });
     var sig=L+'|'+ans.join(',');
     if(submitting||submittedFor===sig) return;
     submitting=true; submittedFor=sig;
@@ -1225,7 +1242,7 @@ JS = r"""
 
   /* reset answers (keeps profile) */
   document.getElementById('reset').addEventListener('click',function(){
-    st={}; save(st); submittedFor=''; me=null;
+    st={}; save(st); first={}; saveFirst(first); submittedFor=''; me=null;
     D.questions.forEach(function(q){
       var d=document.getElementById('qq-'+q.id); if(!d) return;
       d.querySelectorAll('.opt').forEach(function(b){ b.disabled=false; b.classList.remove('correct','wrong'); b.setAttribute('aria-pressed','false'); });
@@ -1540,7 +1557,7 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 AUTOLANG = """<script>(function(){try{var pref=localStorage.getItem('family-qa.lang');if(pref)return;var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().slice(0,2);if(nav==='en'||nav==='zh'||nav==='ja'){localStorage.setItem('family-qa.lang',nav);location.replace(nav+'/'+location.search);}}catch(e){}})();</script>"""
 
 SW_JS = """/* family-qa service worker */
-const CACHE='family-qa-v3';
+const CACHE='family-qa-v4';
 const ASSETS=['./','./en/','./zh/','./ja/','./worksheet.html','./en/worksheet.html','./zh/worksheet.html','./ja/worksheet.html','./quick.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
@@ -1757,12 +1774,12 @@ def build():
     (OUT / "server" / "answer_key.json").write_text(json.dumps(answer_key, ensure_ascii=False), encoding="utf-8")
     for lang in LANGS:
         ui = dict(UI[lang]); ui.update(UI2[lang])
-        ui["hint"] = ui["hint"] + " · " + ui["gateNote"]
+        ui["hint"] = ui["hint"] + " · " + ui["gateNote"] + " · " + ui["firstRule"]
         data = {
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel")},
+                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine","shareCard","distTitle","distAvg","distLbl","growth","comboLine","comboMissing","comboLink","worksheetLabel","quickLabel","firstRule","firstGraded")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
