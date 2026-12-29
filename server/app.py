@@ -28,6 +28,10 @@ ADMIN_ID = os.environ.get("FAMILY_QA_ADMIN_ID", "admin").strip()
 ADMIN_PASSWORD = os.environ.get("FAMILY_QA_ADMIN_PASSWORD", "")
 SESSIONS = {}  # token -> expiry epoch
 SESSION_TTL = 12 * 3600
+LOGIN_FAILS = {}  # ip -> [count, locked_until_epoch]
+LOGIN_MAX_FAILS = 5
+LOGIN_LOCK_SECONDS = 60
+LOGIN_WINDOW_SECONDS = 600
 ANSWER_KEY = json.loads((HERE / "answer_key.json").read_text(encoding="utf-8"))
 QIDS = list(ANSWER_KEY.keys())
 TOTAL = len(QIDS)
@@ -44,13 +48,16 @@ app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_credentials
 
 
 def db():
-    con = sqlite3.connect(DB_PATH, timeout=10)
+    con = sqlite3.connect(DB_PATH, timeout=15)
     con.row_factory = sqlite3.Row
+    con.execute("PRAGMA busy_timeout=15000")
     return con
 
 
 def init_db():
     con = db()
+    con.execute("PRAGMA journal_mode=WAL")
+    con.execute("PRAGMA synchronous=NORMAL")
     con.execute("""CREATE TABLE IF NOT EXISTS results(
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -235,13 +242,31 @@ class LoginIn(BaseModel):
 
 
 @app.post("/api/admin/login")
-def admin_login(body: LoginIn):
+def admin_login(body: LoginIn, request: Request):
     if not ADMIN_PASSWORD:
         raise HTTPException(503, "admin password not configured")
+    ip = request.client.host if request.client else "unknown"
+    now = time.time()
+    rec = LOGIN_FAILS.get(ip)
+    if rec:
+        count, locked_until, first_at = rec
+        if locked_until > now:
+            wait = int(locked_until - now) + 1
+            raise HTTPException(429, f"too many attempts — try again in {wait}s", headers={"Retry-After": str(wait)})
+        if now - first_at > LOGIN_WINDOW_SECONDS:
+            LOGIN_FAILS.pop(ip, None)
     ok_id = hmac.compare_digest(body.id.strip(), ADMIN_ID)
     ok_pw = hmac.compare_digest(body.password, ADMIN_PASSWORD)
     if not (ok_id and ok_pw):
+        rec = LOGIN_FAILS.get(ip)
+        if rec:
+            count, locked_until, first_at = rec
+            count += 1
+            LOGIN_FAILS[ip] = [count, now + LOGIN_LOCK_SECONDS if count >= LOGIN_MAX_FAILS else 0, first_at]
+        else:
+            LOGIN_FAILS[ip] = [1, 0, now]
         raise HTTPException(401, "wrong id or password")
+    LOGIN_FAILS.pop(ip, None)
     tok = secrets.token_urlsafe(32)
     SESSIONS[tok] = time.time() + SESSION_TTL
     return {"ok": True, "token": tok, "id": ADMIN_ID, "expires_in": SESSION_TTL}

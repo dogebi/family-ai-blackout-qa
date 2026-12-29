@@ -1288,6 +1288,7 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
     fetch(API+'/api/admin/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:id,password:pw})})
       .then(function(r){
         if(r.status===401) throw new Error('ID 또는 비밀번호가 올바르지 않습니다.');
+        if(r.status===429) throw new Error('시도가 너무 많습니다 — 1분 뒤 다시 시도하세요.');
         if(r.status===503) throw new Error('서버에 관리자 비밀번호가 설정되지 않았습니다.');
         if(!r.ok) throw new Error('HTTP '+r.status);
         return r.json();
