@@ -71,11 +71,19 @@ def init_db():
     con.execute("CREATE INDEX IF NOT EXISTS ix_results_phone ON results(phone)")
     con.execute("DELETE FROM results WHERE id NOT IN (SELECT MAX(id) FROM results GROUP BY phone)")
     con.execute("CREATE UNIQUE INDEX IF NOT EXISTS ux_results_phone ON results(phone)")
+    cols = [r["name"] for r in con.execute("PRAGMA table_info(results)")]
+    if "group_code" not in cols:
+        con.execute("ALTER TABLE results ADD COLUMN group_code TEXT NOT NULL DEFAULT ''")
     con.commit()
     con.close()
 
 
 init_db()
+
+
+def clean_group(g: str) -> str:
+    g = re.sub(r"[^A-Za-z0-9_-]", "", (g or "")).upper()
+    return g[:16]
 
 
 def mask_phone(p: str) -> str:
@@ -112,6 +120,7 @@ class ResultIn(BaseModel):
     name: str
     phone: str
     answers: list[int]
+    group: str = ""
 
 
 @app.get("/api/health")
@@ -145,10 +154,12 @@ def post_result(body: ResultIn, request: Request):
     score = sum(1 for qid, ai in zip(QIDS, answers) if ai == ANSWER_KEY[qid])
     con = db()
     now = now_kst()
-    con.execute("""INSERT INTO results(name,phone,lang,answers,score,total,created_at) VALUES(?,?,?,?,?,?,?)
+    grp = clean_group(getattr(body, "group", "") or "")
+    con.execute("""INSERT INTO results(name,phone,lang,answers,score,total,created_at,group_code) VALUES(?,?,?,?,?,?,?,?)
                    ON CONFLICT(phone) DO UPDATE SET name=excluded.name, lang=excluded.lang, answers=excluded.answers,
-                     score=excluded.score, total=excluded.total, created_at=excluded.created_at""",
-                (name, phone, lang, json.dumps(answers), score, TOTAL, now))
+                     score=excluded.score, total=excluded.total, created_at=excluded.created_at,
+                     group_code=CASE WHEN excluded.group_code<>'' THEN excluded.group_code ELSE results.group_code END""",
+                (name, phone, lang, json.dumps(answers), score, TOTAL, now, grp))
     rid = con.execute("SELECT id FROM results WHERE phone=?", (phone,)).fetchone()["id"]
     con.commit()
     st = beat_stats(con, score)
@@ -202,9 +213,13 @@ def percentile(score: int = Query(0, ge=0, le=999)):
 
 
 @app.get("/api/leaderboard")
-def leaderboard():
+def leaderboard(group: str = ""):
     con = db()
-    rows = best_rows(con)
+    g = clean_group(group)
+    if g:
+        rows = con.execute("SELECT * FROM results WHERE group_code=? ORDER BY score DESC, id ASC", (g,)).fetchall()
+    else:
+        rows = best_rows(con)
     out = []
     for i, r in enumerate(rows):
         greater = sum(1 for x in rows if x["score"] > r["score"])
@@ -219,7 +234,7 @@ def leaderboard():
             "at": r["created_at"],
         })
     con.close()
-    return {"count": len(out), "rows": out}
+    return {"count": len(out), "group": g, "rows": out}
 
 
 def check_admin(token: str, x_admin_token):
@@ -287,6 +302,7 @@ def admin_results(token: str = "", x_admin_token: str = Header(default="")):
     return {"count": len(rows), "rows": [{
         "id": r["id"], "name": r["name"], "phone": r["phone"], "lang": r["lang"],
         "score": r["score"], "total": r["total"], "created_at": r["created_at"],
+        "group": r["group_code"] if "group_code" in r.keys() else "",
         "answers": json.loads(r["answers"]),
     } for r in rows]}
 

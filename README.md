@@ -9,6 +9,11 @@
   - systemd user unit: `family-qa.service`
   - 관리자 계정: `~/.config/family-qa/admin.env` 의 `FAMILY_QA_ADMIN_ID` / `FAMILY_QA_ADMIN_PASSWORD` (레포에 없음, 절대 커밋 금지). `/admin/` 에서 ID·비밀번호로 로그인 → 세션 토큰(12h)
 - 기능
+  - (v3) 답안 키 공통(`family-qa.answers` — 언어 전환해도 유지), 언어 자동 감지(root에서 navigator.language→en/zh/ja 이동, 스위처 클릭 시 `family-qa.lang` 고정)
+  - (v3) PWA: `manifest.webmanifest` + `sw.js` + `icons/` — 오프라인에서도 4개 언어 페이지 열림. 제출 실패 시 `family-qa.pending`에 대기 후 연결되면 자동 전송
+  - (v3) 오답만 보기 토글, 문항별 정답률 TOP5 차트(공개·admin), 가족 코드(선택)별 순위표 필터·전체 토글
+  - (v3) 등록 화면 개인정보 동의 문구, admin 전화번호 기본 마스킹(+보기 토글), admin 로그인 실패 5회→60초 잠금(429)
+  - 운영: SQLite WAL, `~/.hermes/scripts/family_qa_backup.sh`(매일 04:15, `~/.local/share/family-qa/backups/` 7일 보관), `family_qa_health.sh`(10분, 이상 시 알림 · 회복 시 1회 알림, 헤르메스 cron f286c9cfe19b / efbf603d60f7)
   - 시작 전 이름·전화번호 등록(전화번호는 공개 시 `010-****-5678` 마스킹)
   - 보기는 언제든 다시 선택 가능(변경 시 즉시 재채점·서버 기록 갱신, 전화번호당 1건 유지)
   - 정답을 맞히면 소힌트: 이 문제 정답률 + 상위 %/앞선 비율(`/api/percentile`)
@@ -25,4 +30,5 @@
 API 요약
 - `GET /api/health`, `/api/stats`, `/api/leaderboard`, `/api/percentile?score=N`
 - `POST /api/result` `{lang,name,phone,answers[24]}` → 서버가 정답키로 채점해 저장
-- 관리자(헤더 `X-Admin-Token`): `GET /api/admin/results`, `DELETE /api/admin/results/{id}`, `POST /api/admin/reset`
+- 관리자(헤더 `X-Admin-Token`): `POST /api/admin/login`(ID·PW→세션 토큰 12h), `GET /api/admin/results`, `DELETE /api/admin/results/{id}`, `POST /api/admin/reset`
+- `GET /api/leaderboard?group=CODE` — 가족 코드별 순위표

@@ -702,6 +702,11 @@ JS = r"""
 
 UI2 = {
     "ko": {
+        "groupLabel": "가족 코드 (선택)", "groupNote": "가족 코드 {g} 순위표만 표시 중",
+        "groupSwitchAll": "전체 순위표", "groupSwitchMine": "내 그룹만",
+        "consent": "입력한 이름·전화번호는 기록 저장과 공개 순위표 표시에만 쓰입니다. 삭제를 원하면 관리자에게 알려 주세요.",
+        "wrongBtn": "오답만 보기", "wrongAll": "전체 보기", "wrongNone": "틀린 문제가 없습니다 — 모두 정답입니다.",
+        "ratesTitle": "문항별 정답률 — 어려운 문제 TOP 5", "ratesEmpty": "아직 응답이 없어 정답률을 계산할 수 없습니다.",
         "gateTitle": "시작 전 등록",
         "gateNote": "이름과 전화번호는 기록 저장과 공개 순위표에 쓰입니다. 전화번호는 가운데가 가려져 공개됩니다.",
         "nameLabel": "이름", "phoneLabel": "전화번호 (숫자만)", "start": "등록하고 시작",
@@ -720,6 +725,11 @@ UI2 = {
         "noteCount": "응답자 {n}명"
     },
     "en": {
+        "groupLabel": "Family code (optional)", "groupNote": "Showing the leaderboard for family code {g}",
+        "groupSwitchAll": "Global board", "groupSwitchMine": "My group only",
+        "consent": "Your name and phone number are used only to store your result and show the public leaderboard. Ask an admin if you want them deleted.",
+        "wrongBtn": "Wrong only", "wrongAll": "Show all", "wrongNone": "No wrong answers — all correct.",
+        "ratesTitle": "Correct rate per question — 5 hardest", "ratesEmpty": "No responses yet, so rates are not available.",
         "gateTitle": "Register before you start",
         "gateNote": "Your name and phone number save your result and appear on the public leaderboard. The phone number is masked in public.",
         "nameLabel": "Name", "phoneLabel": "Phone (digits only)", "start": "Register and start",
@@ -738,6 +748,11 @@ UI2 = {
         "noteCount": "{n} respondents"
     },
     "zh": {
+        "groupLabel": "家庭代码（可选）", "groupNote": "仅显示家庭代码 {g} 的排行榜",
+        "groupSwitchAll": "全部排行榜", "groupSwitchMine": "只看我的组",
+        "consent": "填写的姓名和电话号码仅用于保存答题记录和公开展示排行榜。如需删除，请联系管理员。",
+        "wrongBtn": "只看错题", "wrongAll": "显示全部", "wrongNone": "没有错题 — 全部答对。",
+        "ratesTitle": "每题正确率 — 最难 5 题", "ratesEmpty": "还没有作答记录，无法计算正确率。",
         "gateTitle": "开始前登记",
         "gateNote": "姓名和电话号码用于保存成绩并显示公开排行榜；电话号码公开时会打码。",
         "nameLabel": "姓名", "phoneLabel": "电话号码（仅数字）", "start": "登记并开始",
@@ -756,6 +771,11 @@ UI2 = {
         "noteCount": "{n} 位答题者"
     },
     "ja": {
+        "groupLabel": "家族コード（任意）", "groupNote": "家族コード {g} の順位表のみ表示中",
+        "groupSwitchAll": "全体の順位表", "groupSwitchMine": "自分のグループのみ",
+        "consent": "入力した名前と電話番号は、記録の保存と公開順位表の表示にのみ使います。削除を希望する場合は管理者にご連絡ください。",
+        "wrongBtn": "間違いのみ", "wrongAll": "すべて表示", "wrongNone": "間違いはありません — 全問正解です。",
+        "ratesTitle": "問題別正答率 — 難問TOP5", "ratesEmpty": "まだ回答がないため正答率を計算できません。",
         "gateTitle": "開始前の登録",
         "gateNote": "名前と電話番号は記録の保存と公開順位表に使います。電話番号は公開時に一部伏せて表示します。",
         "nameLabel": "名前", "phoneLabel": "電話番号（数字のみ）", "start": "登録して開始",
@@ -797,6 +817,14 @@ table.lbtable th,table.lbtable td{padding:6px 8px;border-bottom:1px solid var(--
 table.lbtable thead th{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.05em;color:var(--ink3);font-weight:600}
 table.lbtable tr.me td{color:var(--ink);font-weight:600}
 .note-small{font-size:12.5px;color:var(--ink3);margin:6px 0 0}
+body.wrongonly .q.ok{display:none}
+.ratebox{display:flex;flex-direction:column;gap:9px;border:1px solid var(--rule);background:var(--card);padding:14px 16px}
+.raterow{display:grid;grid-template-columns:1fr 160px 42px;gap:10px;align-items:center;font-size:13px;color:var(--ink2)}
+.raterow .rq{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.raterow .rbar{height:9px;background:var(--paper2);display:block}
+.raterow .rbar i{display:block;height:9px;background:var(--accent)}
+.raterow .rp{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--ink3);text-align:right}
+@media (max-width:640px){.raterow{grid-template-columns:1fr 90px 40px}}
 """
 
 JS = r"""
@@ -904,8 +932,10 @@ JS = r"""
       if(ix===q.a) b.classList.add('correct');
       if(ix===cur && !ok) b.classList.add('wrong');
     });
+    d.classList.toggle('ok', ok); d.classList.toggle('bad', !ok);
     var fb=d.querySelector('.fb');
     fb.className='fb show '+(ok?'ok':'bad');
+    if(wonly) applyWrongOnly();
     fb.innerHTML='<span class="tag">'+(ok?esc(D.ui.correct):esc(D.ui.wrong)+' '+esc(q.opts[q.a]))+'</span><span class="why"><b>'+esc(D.ui.why)+'</b>'+esc(q.why)+'</span>';
   }
 
@@ -937,6 +967,41 @@ JS = r"""
     } else v.classList.remove('show');
   }
 
+  /* ---- wrong-only mode + per-question rates ---- */
+  var wonly=false, wbtn=document.getElementById('wrongbtn');
+  function applyWrongOnly(){
+    document.body.classList.toggle('wrongonly', wonly);
+    groups.forEach(function(g){
+      var hideAll = wonly && g.list.every(function(q){ return st[q.id]!==undefined && st[q.id]===q.a; });
+      var h=document.getElementById('sec'+g.i);
+      if(h) h.style.display = hideAll ? 'none' : '';
+      if(g.meta) g.meta.style.display = hideAll ? 'none' : '';
+    });
+    if(wbtn) wbtn.textContent = wonly ? D.ui.wrongAll : D.ui.wrongBtn;
+    var box=document.getElementById('rates');
+    if(wonly && !D.questions.some(function(q){ return st[q.id]!==undefined && st[q.id]!==q.a; }) && box){
+      var w=document.getElementById('wrongnote');
+      var sb=document.getElementById('scorebar');
+      if(!w){ w=document.createElement('p'); w.id='wrongnote'; w.className='note-small'; if(sb&&sb.parentNode) sb.parentNode.insertBefore(w, sb.nextSibling); }
+      w.textContent=D.ui.wrongNone;
+    } else { var w2=document.getElementById('wrongnote'); if(w2) w2.remove(); }
+  }
+  if(wbtn) wbtn.addEventListener('click', function(){ wonly=!wonly; applyWrongOnly(); });
+  function renderRates(){
+    var box=document.getElementById('rates'); if(!box) return;
+    var pq=(stats&&stats.perQuestion)||[];
+    var rows=pq.filter(function(x){return x.n>0;}).map(function(x){
+      var q=D.questions.filter(function(y){return y.id===x.id})[0];
+      return {id:x.id, rate:x.rate, text:q?q.q:''};
+    }).sort(function(a,b){return a.rate-b.rate || (a.id<b.id?-1:1);}).slice(0,5);
+    if(!rows.length){ box.innerHTML='<p class="note-small">'+esc(D.ui.ratesEmpty)+'</p>'; return; }
+    var t='<div class="ratebox">';
+    rows.forEach(function(r){
+      t+='<a class="raterow" href="#qq-'+r.id+'" style="text-decoration:none"><span class="rq">'+esc(r.id.replace('q','Q')+' · '+r.text)+'</span><span class="rbar"><i style="width:'+r.rate+'%"></i></span><b class="rp">'+r.rate+'%</b></a>';
+    });
+    box.innerHTML=t+'</div>';
+  }
+
   /* ---- profile gate ---- */
   function setGateErr(t){ var e=document.getElementById('gerr'); if(e)e.textContent=t||''; }
   function applyProfile(){
@@ -944,9 +1009,9 @@ JS = r"""
     var opts=document.querySelectorAll('.opt');
     if(profile){
       if(gate)gate.style.display='none';
-      if(who){who.style.display='block'; who.innerHTML='<span>'+esc(D.ui.who)+': <b>'+esc(profile.name)+'</b> · '+esc(maskPhone(profile.phone))+'</span><button type="button" id="chg">'+esc(D.ui.change)+'</button>';}
+      if(who){who.style.display='block'; who.innerHTML='<span>'+esc(D.ui.who)+': <b>'+esc(profile.name)+'</b> · '+esc(maskPhone(profile.phone))+(profile.group?' · ['+esc(profile.group)+']':'')+'</span><button type="button" id="chg">'+esc(D.ui.change)+'</button>';}
       var chg=document.getElementById('chg');
-      if(chg)chg.addEventListener('click',function(){ try{localStorage.removeItem(PKEY)}catch(e){} profile=null; if(pname)pname.value=''; if(pphone)pphone.value=''; applyProfile(); });
+      if(chg)chg.addEventListener('click',function(){ try{localStorage.removeItem(PKEY)}catch(e){} profile=null; if(pname)pname.value=''; if(pphone)pphone.value=''; if(pgroup)pgroup.value=''; applyProfile(); reloadBoard(); });
       opts.forEach(function(b){ b.disabled=false; });
     } else {
       if(gate)gate.style.display='block';
@@ -956,12 +1021,13 @@ JS = r"""
     }
     D.questions.forEach(function(q){ if(st[q.id]!==undefined) paintQ(q); });
   }
-  var pname=document.getElementById('pname'), pphone=document.getElementById('pphone'), pstart=document.getElementById('pstart');
-  if(profile){ if(pname)pname.value=profile.name; if(pphone)pphone.value=profile.phone; }
+  var pname=document.getElementById('pname'), pphone=document.getElementById('pphone'), pstart=document.getElementById('pstart'), pgroup=document.getElementById('pgroup');
+  if(profile){ if(pname)pname.value=profile.name; if(pphone)pphone.value=profile.phone; if(pgroup)pgroup.value=profile.group||''; }
   if(pstart)pstart.addEventListener('click',function(){
     var nm=(pname.value||'').replace(/\s+/g,' ').trim().slice(0,30), ph=(pphone.value||'').replace(/\D/g,'');
     if(!nm||ph.length<7||ph.length>15){ setGateErr(D.ui.gateErr); return; }
-    setGateErr(''); profile={name:nm,phone:ph}; saveProfile(profile); applyProfile();
+    var gp=((pgroup&&pgroup.value)||'').replace(/[^A-Za-z0-9_-]/g,'').toUpperCase().slice(0,16);
+    setGateErr(''); profile={name:nm,phone:ph,group:gp}; saveProfile(profile); applyProfile(); reloadBoard();
     if(main)main.scrollIntoView({behavior:'smooth',block:'start'});
   });
 
@@ -976,7 +1042,7 @@ JS = r"""
     verdictSub().textContent = res.count>1 ? D.ui.submitted.replace('{n}',res.count).replace('{r}',res.rank).replace('{b}',res.beat) : D.ui.submittedFirst;
   }
   function postResult(pl){
-    return fetch(API+'/api/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:pl.lang,name:pl.name,phone:pl.phone,answers:pl.answers})})
+    return fetch(API+'/api/result',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:pl.lang,name:pl.name,phone:pl.phone,answers:pl.answers,group:pl.group||''})})
       .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); });
   }
   function hasPending(){var r='';try{r=localStorage.getItem(PEND)||''}catch(e){} return !!r;}
@@ -988,7 +1054,7 @@ JS = r"""
     var sig=L+'|'+ans.join(',');
     if(submitting||submittedFor===sig) return;
     submitting=true; submittedFor=sig;
-    postResult({lang:L,name:profile.name,phone:profile.phone,answers:ans})
+    postResult({lang:L,name:profile.name,phone:profile.phone,answers:ans,group:profile.group||''})
       .then(function(res){
         me=res; submitting=false;
         try{localStorage.removeItem(PEND)}catch(e){}
@@ -996,7 +1062,7 @@ JS = r"""
         reloadBoard();
       })
       .catch(function(){ submitting=false; submittedFor='';
-        try{localStorage.setItem(PEND,JSON.stringify({lang:L,name:profile.name,phone:profile.phone,answers:ans,sig:sig}))}catch(e){}
+        try{localStorage.setItem(PEND,JSON.stringify({lang:L,name:profile.name,phone:profile.phone,answers:ans,group:profile.group||'',sig:sig}))}catch(e){}
         verdictSub().textContent=D.ui.submitPending;
       });
   }
@@ -1014,16 +1080,25 @@ JS = r"""
   }
   window.addEventListener('online',flushPending);
 
+  var grpMode=true, gbtn=document.getElementById('grpbtn');
+  if(gbtn) gbtn.addEventListener('click', function(){ grpMode=!grpMode; reloadBoard(); });
   function reloadBoard(){
     if(!API) return;
-    fetch(API+'/api/leaderboard').then(function(r){return r.json()}).then(renderBoard).catch(function(){});
-    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; }).catch(function(){});
+    var g=(profile&&profile.group&&grpMode)?profile.group:'';
+    fetch(API+'/api/leaderboard'+(g?'?group='+encodeURIComponent(g):'')).then(function(r){return r.json()}).then(renderBoard).catch(function(){});
+    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); }).catch(function(){});
   }
 
   function renderBoard(d){
     var box=document.getElementById('board'); if(!box) return;
     var rows=(d&&d.rows)||[];
-    if(!rows.length){ box.innerHTML='<p class="note-small">'+esc(D.ui.boardEmpty)+'</p>'; return; }
+    if(gbtn){
+      if(profile&&profile.group){ gbtn.style.display=''; gbtn.textContent = grpMode ? D.ui.groupSwitchAll : D.ui.groupSwitchMine; }
+      else gbtn.style.display='none';
+    }
+    var gnote='';
+    if(d&&d.group) gnote='<p class="note-small">'+esc(D.ui.groupNote.replace('{g}',d.group))+'</p>';
+    if(!rows.length){ box.innerHTML=gnote+'<p class="note-small">'+esc(D.ui.boardEmpty)+'</p>'; return; }
     var total=D.questions.length;
     var show=rows.slice(0,12);
     var mine=rows.filter(function(r){ return profile&&r.phone===maskPhone(profile.phone); })[0];
@@ -1041,7 +1116,7 @@ JS = r"""
       s+='<text x="'+(left+bw+6)+'" y="'+(y+17)+'" font-size="12" style="fill:var(--ink3)">'+r.score+'/'+total+'</text>';
     });
     s+='</svg>';
-    var t='<div class="chartwrap">'+s+'</div>';
+    var t=gnote+'<div class="chartwrap">'+s+'</div>';
     t+='<div class="tablewrap"><table class="lbtable"><thead><tr><th>'+esc(D.ui.rank)+'</th><th>'+esc(D.ui.name)+'</th><th>'+esc(D.ui.phone)+'</th><th>'+esc(D.ui.scoreCol)+'</th><th>'+esc(D.ui.langCol)+'</th><th>'+esc(D.ui.when)+'</th></tr></thead><tbody>';
     rows.forEach(function(r){
       var isMe = mine && r.phone===mine.phone;
@@ -1060,15 +1135,15 @@ JS = r"""
       var fb=d.querySelector('.fb'); fb.className='fb'; fb.innerHTML='';
     });
     var v=document.getElementById('verdict'); var sub=v.querySelector('.verdict-sub'); if(sub)sub.remove();
-    paintScore(); applyProfile();
+    paintScore(); applyProfile(); renderRates();
     window.scrollTo({top:0,behavior:'auto'});
   });
 
   /* boot */
   D.questions.forEach(function(q){ if(st[q.id]!==undefined) paintQ(q); });
-  paintScore(); applyProfile();
+  paintScore(); applyProfile(); renderRates();
   if(API){
-    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; }).catch(function(){});
+    fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){ stats=s; renderRates(); }).catch(function(){});
     reloadBoard();
     flushPending();
     maybeSubmit();
@@ -1122,8 +1197,10 @@ HTML_T = """<!doctype html>
   <div class="gate-row">
     <label>{nameLabel}<input id="pname" maxlength="30" autocomplete="name"></label>
     <label>{phoneLabel}<input id="pphone" maxlength="20" inputmode="tel" autocomplete="tel"></label>
+    <label>{groupLabel}<input id="pgroup" maxlength="16" autocomplete="off" placeholder="FAMILY"></label>
     <button class="ghost primary" type="button" id="pstart">{start}</button>
   </div>
+  <p class="note-small" style="margin:8px 0 0">{consent}</p>
   <p class="gate-err" id="gerr" role="alert"></p>
 </div>
 <div class="who" id="who" style="display:none"></div>
@@ -1131,6 +1208,7 @@ HTML_T = """<!doctype html>
   <span>{progress}: <b id="ptext">0 / 24</b></span>
   <div class="bar"><i id="pbar"></i></div>
   <b id="ctext"></b>
+  <button class="ghost" type="button" id="wrongbtn">{wrongBtn}</button>
   <button class="ghost" type="button" id="reset">{reset}</button>
 </div>
 <p class="hero-links" style="margin:0 0 8px">{hint}</p>
@@ -1139,7 +1217,10 @@ HTML_T = """<!doctype html>
   <div class="vrow"><span class="pct">0%</span><h3 class="vmsg"></h3></div>
   <p class="vnote">{verdictNote}</p>
 </div>
+<h2 class="sec" id="rateh"><span class="num">％</span>{ratesTitle}</h2>
+<div class="board" id="rates"></div>
 <h2 class="sec" id="boardh"><span class="num">＋</span>{boardTitle}</h2>
+<button class="ghost" type="button" id="grpbtn" style="display:none;margin:0 0 10px"></button>
 <div class="board" id="board"></div>
 </div>
 <footer><div class="wrap">
@@ -1239,8 +1320,9 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 </div>
 <p class="msg" id="msg"></p>
 <div class="kpis" id="kpis"></div>
+<div id="arates" style="margin:0 0 14px;font-size:12.5px;color:var(--ink3)"></div>
 <div class="tablewrap"><table id="tbl"><thead><tr>
-  <th>ID</th><th>시각</th><th>이름</th><th>전화</th><th>언어</th><th>점수</th><th>답안</th><th></th>
+  <th>ID</th><th>시각</th><th>이름</th><th>전화</th><th>그룹</th><th>언어</th><th>점수</th><th>답안</th><th></th>
 </tr></thead><tbody></tbody></table></div>
 </div>
 <script>
@@ -1255,6 +1337,7 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
   function setMsg(t,err){ msg.textContent=t||''; msg.className='msg'+(err?' err':''); }
   function hdr(){ return {'X-Admin-Token':session}; }
   function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+  function maskPhone(p){p=String(p||'').replace(/\\D/g,'');if(p.length<=4)return '****';return p.slice(0,3)+'-****-'+p.slice(-4);}
   var last=[];
   function showLogged(v){ loginBox.style.display=v?'none':'flex'; toolbar.style.display=v?'flex':'none'; }
   function load(){
@@ -1272,10 +1355,18 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
       tb.innerHTML='';
       last.forEach(function(r){
         var tr=document.createElement('tr');
-        tr.innerHTML='<td>'+r.id+'</td><td>'+esc(String(r.created_at).replace('T',' ').slice(0,16))+'</td><td>'+esc(r.name)+'</td><td>'+esc(r.phone)+'</td><td>'+esc(r.lang)+'</td><td>'+r.score+'/'+r.total+'</td><td>'+esc((r.answers||[]).join(','))+'</td><td><button type="button" data-del="'+r.id+'" class="danger">삭제</button></td>';
+        tr.innerHTML='<td>'+r.id+'</td><td>'+esc(String(r.created_at).replace('T',' ').slice(0,16))+'</td><td>'+esc(r.name)+'</td><td><span class=\"ph\" data-full=\"'+esc(r.phone)+'\">'+esc(maskPhone(r.phone))+'</span> <button type=\"button\" data-ph=\"'+r.id+'\" title=\"전화번호 보기/숨기기\" style=\"padding:1px 6px\">보기</button></td><td>'+esc(r.group||'')+'</td><td>'+esc(r.lang)+'</td><td>'+r.score+'/'+r.total+'</td><td>'+esc((r.answers||[]).join(','))+'</td><td><button type=\"button\" data-del=\"'+r.id+'\" class=\"danger\">삭제</button></td>';
         tb.appendChild(tr);
       });
       setMsg('불러옴: '+n+'건');
+      fetch(API+'/api/stats').then(function(r){return r.json()}).then(function(s){
+        var pq=(s.perQuestion||[]).slice().sort(function(a,b){return a.rate-b.rate;}).slice(0,5);
+        var h='<b style="font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:400">문항별 정답률 TOP5</b><div style="display:flex;flex-direction:column;gap:4px;margin-top:5px">';
+        pq.forEach(function(x){
+          h+='<div style="display:grid;grid-template-columns:54px 1fr 40px;gap:8px;align-items:center"><span style="font-family:ui-monospace,Menlo,Consolas,monospace">'+esc(x.id.toUpperCase())+'</span><span style="display:block;height:8px;background:var(--paper2)"><i style="display:block;height:8px;width:'+x.rate+'%;background:var(--accent)"></i></span><b style="text-align:right;color:var(--ink)">'+x.rate+'%</b></div>';
+        });
+        document.getElementById('arates').innerHTML=(pq.length?h+'</div>':'응답이 없어 정답률이 없습니다.');
+      }).catch(function(){});
     }).catch(function(e){
       if(/만료/.test(e.message)){ session=''; try{sessionStorage.removeItem('family-qa-admin-session')}catch(x){} showLogged(false); }
       setMsg('오류: '+e.message,true);
@@ -1313,6 +1404,16 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
     last=[]; tb.innerHTML=''; kpis.innerHTML=''; showLogged(false); setMsg('로그아웃되었습니다.');
   });
   tb.addEventListener('click',function(ev){
+    var pb=ev.target.closest('button[data-ph]');
+    if(pb){
+      var sp=pb.closest('tr').querySelector('.ph');
+      if(sp){
+        var full=sp.getAttribute('data-full')||'';
+        if(sp.textContent===full){ sp.textContent=maskPhone(full); pb.textContent='보기'; }
+        else { sp.textContent=full; pb.textContent='숨기기'; }
+      }
+      return;
+    }
     var b=ev.target.closest('button[data-del]'); if(!b) return;
     if(!confirm('ID '+b.dataset.del+' 기록을 삭제할까요?')) return;
     fetch(API+'/api/admin/results/'+b.dataset.del,{method:'DELETE',headers:hdr()}).then(function(r){ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(){ setMsg('삭제됨: '+b.dataset.del); load(); }).catch(function(e){ setMsg('삭제 오류: '+e.message,true); });
@@ -1338,7 +1439,7 @@ thead th{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;letter
 AUTOLANG = """<script>(function(){try{var pref=localStorage.getItem('family-qa.lang');if(pref)return;var nav=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase().slice(0,2);if(nav==='en'||nav==='zh'||nav==='ja'){localStorage.setItem('family-qa.lang',nav);location.replace(nav+'/'+location.search);}}catch(e){}})();</script>"""
 
 SW_JS = """/* family-qa service worker */
-const CACHE='family-qa-v1';
+const CACHE='family-qa-v2';
 const ASSETS=['./','./en/','./zh/','./ja/','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
 self.addEventListener('install',function(e){e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(ASSETS);}).then(function(){return self.skipWaiting();}));});
 self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==CACHE;}).map(function(k){return caches.delete(k);}));}).then(function(){return self.clients.claim();}));});
@@ -1412,7 +1513,7 @@ def build():
             "lang": lang,
             "ui": {k: ui[k] for k in ("correct","wrong","why","sectionScore","progress","verdictGood","verdictMid","verdictLow",
                                       "hintRate","hintBeat","boardTitle","boardEmpty","rank","name","phone","scoreCol","when","langCol",
-                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change")},
+                                      "maskedNote","submitted","submitFail","submitPending","submittedFirst","gateErr","noteCount","who","change","wrongBtn","wrongAll","wrongNone","ratesTitle","ratesEmpty","consent","groupLabel","groupNote","groupSwitchAll","groupSwitchMine")},
             "sections": [{"title": s[lang]} for s in SECTIONS],
             "questions": [{"id": q["id"], "sec": q["sec"], "q": q["q"][lang],
                            "opts": [o[lang] for o in q["opts"]], "a": q["a"], "why": q["why"][lang]} for q in Q],
@@ -1442,6 +1543,9 @@ def build():
             plan=PLAYBOOK[lang], linkPlaybook=html.escape(ui["linkPlaybook"]),
             langs=langs_html, print=html.escape(ui["print"]),
             progress=html.escape(ui["progress"]), reset=html.escape(ui["reset"]),
+            wrongBtn=html.escape(ui["wrongBtn"]), ratesTitle=html.escape(ui["ratesTitle"]),
+            consent=html.escape(ui["consent"]),
+            groupLabel=html.escape(ui["groupLabel"]),
             hint=html.escape(ui["hint"]), verdictNote=html.escape(VERDICT_NOTE[lang]),
             footerLeft=html.escape(FOOT[lang][0]), footerRight=html.escape(FOOT[lang][1]),
             gateTitle=html.escape(ui["gateTitle"]), gateNote=html.escape(ui["gateNote"]),
