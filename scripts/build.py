@@ -1315,10 +1315,16 @@ def build():
         }
         js_data = json.dumps(data, ensure_ascii=False).replace("</", "<\\/")
         links=[]
+        root = (lang == "ko")
         for l in LANGS:
-            if l==lang: href="./"
-            elif l=="ko": href="../"
-            else: href=f"../{l}/"
+            if l == lang:
+                href = "./"
+            elif root:
+                href = f"{l}/"
+            elif l == "ko":
+                href = "../"
+            else:
+                href = f"../{l}/"
             links.append(f'<a class="{"on" if l==lang else ""}" href="{href}">{LANG_LABEL[l]}</a>')
         langs_html="".join(links)
         summary="".join(f"<li>{html.escape(x)}</li>" for x in ui["summary"])
